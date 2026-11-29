@@ -1,13 +1,17 @@
-
 <?php
 
 use App\Http\Controllers\Admin\GuruController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\SchoolClassController;
+
+
 
 Route::get('/', function () {
     return redirect()->route('login');
 });
+
+Route::resource('classes', SchoolClassController::class);
 
 Route::middleware('auth')->group(function () {
 
