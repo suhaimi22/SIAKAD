@@ -34,6 +34,14 @@
                     </div>
 
                     <div class="mb-4">
+                        <label class="block font-medium mb-2">NIP</label>
+                        <input type="text" name="nip"
+                            value="{{ old('nip') }}"
+                            class="w-full border-gray-300 rounded-md"
+                            required>
+                    </div>
+
+                    <div class="mb-4">
                         <label class="block font-medium mb-2">Email</label>
                         <input type="email" name="email"
                             value="{{ old('email') }}"
