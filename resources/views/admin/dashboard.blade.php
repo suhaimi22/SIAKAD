@@ -18,79 +18,95 @@
                     Anda masuk sebagai Administrator SIAKAD.
                 </p>
 
+                
+                            
                 <!-- Menu Dashboard -->
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
+                
+                    <style>
+                        .dashboard-menu {
+                            display: grid;
+                            grid-template-columns: repeat(3, minmax(0, 1fr));
+                            gap: 20px;
+                            margin-top: 32px;
+                        }
 
-                    <!-- Data Guru -->
-                    <a href="{{ route('admin.guru.index') }}"
-                       class="block bg-blue-100 p-6 rounded-lg hover:bg-blue-200 transition cursor-pointer">
-                        <h4 class="font-bold text-blue-800">
-                            Data Guru
-                        </h4>
-                        <p class="text-gray-600 mt-2">
-                            Kelola akun dan data guru.
-                        </p>
-                        <p class="text-blue-700 font-semibold mt-4">
-                            Lihat Data Guru →
-                        </p>
-                    </a>
+                        .menu-card {
+                            display: block;
+                            padding: 22px;
+                            min-height: 145px;
+                            border-radius: 18px;
+                            text-decoration: none;
+                            transition: 0.2s ease;
+                            border: 1px solid rgba(0,0,0,0.04);
+                        }
 
-                    <!-- Data Siswa -->
-                    <a href="{{ route('students.index') }}"
-                       class="block bg-green-100 p-6 rounded-lg hover:bg-green-200 transition cursor-pointer">
-                        <h4 class="font-bold text-green-800">
-                            Data Siswa
-                        </h4>
-                        <p class="text-gray-600 mt-2">
-                            Kelola identitas dan data akademik siswa.
-                        </p>
-                        <p class="text-green-700 font-semibold mt-4">
-                            Lihat Data Siswa →
-                        </p>
-                    </a>
+                        .menu-card:hover {
+                            transform: translateY(-4px);
+                            box-shadow: 0 8px 18px rgba(0,0,0,0.08);
+                        }
 
-                    <!-- Data Kelas -->
-                    <a href="{{ route('classes.index') }}"
-                       class="block bg-yellow-100 p-6 rounded-lg hover:bg-yellow-200 transition cursor-pointer">
-                        <h4 class="font-bold text-yellow-800">
-                            Data Kelas
-                        </h4>
-                        <p class="text-gray-600 mt-2">
-                            Kelola kelas dan tahun ajaran.
-                        </p>
-                        <p class="text-yellow-700 font-semibold mt-4">
-                            Lihat Data Kelas →
-                        </p>
-                    </a>
+                        .menu-card h4 {
+                            font-size: 19px;
+                            font-weight: 700;
+                            margin-bottom: 10px;
+                        }
 
-                    <!-- Mata Pelajaran -->
-                    <a href="{{ route('subjects.index') }}"
-                       class="block bg-purple-100 p-6 rounded-lg hover:bg-purple-200 transition cursor-pointer">
-                        <h4 class="font-bold text-purple-800">
-                            Mata Pelajaran
-                        </h4>
-                        <p class="text-gray-600 mt-2">
-                            Kelola data mata pelajaran sekolah.
-                        </p>
-                        <p class="text-purple-700 font-semibold mt-4">
-                            Lihat Mata Pelajaran →
-                        </p>
-                    </a>
+                        .menu-card p {
+                            font-size: 14px;
+                            margin-top: 8px;
+                        }
 
-                    <!-- Jadwal Pelajaran -->
-                    <a href="{{ route('schedules.index') }}"
-                       class="block bg-red-100 p-6 rounded-lg hover:bg-red-200 transition cursor-pointer">
-                        <h4 class="font-bold text-red-800">
-                            Jadwal Pelajaran
-                        </h4>
-                        <p class="text-gray-600 mt-2">
-                            Kelola jadwal kelas, guru, dan mata pelajaran.
-                        </p>
-                        <p class="text-red-700 font-semibold mt-4">
-                            Lihat Jadwal →
-                        </p>
-                    </a>
+                        @media (max-width: 768px) {
+                            .dashboard-menu {
+                                grid-template-columns: repeat(2, minmax(0, 1fr));
+                            }
+                        }
 
+                        @media (max-width: 480px) {
+                            .dashboard-menu {
+                                grid-template-columns: 1fr;
+                            }
+                        }
+                    </style>
+
+                    <div class="dashboard-menu">
+
+                        <a href="{{ route('admin.guru.index') }}"
+                        class="menu-card" style="background:#dbeafe; color:#1e3a8a;">
+                            <h4>Data Guru</h4>
+                            <p>Kelola akun dan data guru.</p>
+                            <p><strong>Lihat Data Guru →</strong></p>
+                        </a>
+
+                        <a href="{{ route('students.index') }}"
+                        class="menu-card" style="background:#dcfce7; color:#166534;">
+                            <h4>Data Siswa</h4>
+                            <p>Kelola identitas dan data akademik siswa.</p>
+                            <p><strong>Lihat Data Siswa →</strong></p>
+                        </a>
+
+                        <a href="{{ route('classes.index') }}"
+                        class="menu-card" style="background:#fef3c7; color:#92400e;">
+                            <h4>Data Kelas</h4>
+                            <p>Kelola kelas dan tahun ajaran.</p>
+                            <p><strong>Lihat Data Kelas →</strong></p>
+                        </a>
+
+                        <a href="{{ route('subjects.index') }}"
+                        class="menu-card" style="background:#f3e8ff; color:#6b21a8;">
+                            <h4>Mata Pelajaran</h4>
+                            <p>Kelola data mata pelajaran sekolah.</p>
+                            <p><strong>Lihat Mata Pelajaran →</strong></p>
+                        </a>
+
+                        <a href="{{ route('schedules.index') }}"
+                        class="menu-card" style="background:#fee2e2; color:#991b1b;">
+                            <h4>Jadwal Pelajaran</h4>
+                            <p>Kelola jadwal kelas, guru, dan mata pelajaran.</p>
+                            <p><strong>Lihat Jadwal →</strong></p>
+                        </a>
+
+                    </div>
                 </div>
             </div>
         </div>
