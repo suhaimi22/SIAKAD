@@ -7,195 +7,327 @@
     </x-slot>
 
     <style>
-        .container {
-            max-width: 1100px;
-            margin: auto;
-            background: white;
-            padding: 25px;
-            border-radius: 10px;
-        }
-
-        .toolbar {
-            display: flex;
-            justify-content: space-between;
-            gap: 10px;
-            margin: 20px 0;
-            
-        }
-
-        .action {
-            display: flex;
-            gap: 5px;
-        }
-
-        .btn {
-            padding: 10px 15px;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-            text-decoration: none;
-            color: white;
-            background: #315b96;
-        }
-
-        .add {
-            background: #198754;
-        }
-
-        .edit {
-            background: #e0a800;
-        }
-
-        .delete {
-            background: #dc3545;
-        }
-
-        .alert {
-            padding: 12px;
-            margin: 10px 0;
-            border-radius: 5px;
-            background: #d1e7dd;
-        }
-
-        .error {
-            background: #f8d7da;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-
-        th, td {
-            padding: 12px;
-            border-bottom: 1px solid #ddd;
-            text-align: left;
-        }
-
-        th {
-            background: #263b60;
-            color: white;
-        }
-
-        .container {
+        .class-container {
             max-width: 1100px;
             margin: 32px auto 0;
-            background: white;
             padding: 25px;
+            background: white;
             border-radius: 10px;
             font-family: Arial, sans-serif;
             font-size: 14px;
             color: #333;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
         }
 
-        .container h2 {
+        .class-title {
             font-size: 24px;
             font-weight: bold;
             color: #263b60;
-            margin-bottom: 10px;
+            margin-bottom: 8px;
         }
 
-        .container p {
+        .class-description {
+            color: #666;
             font-size: 14px;
-            color: #555;
+            margin-bottom: 25px;
         }
 
-        .container input {
-            font-size: 12px;
-            padding: 12px 16px;
-            border: 0.5px solid #ccc;
-            border-radius: 5px;
-            width: 200px;
+        .class-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
         }
 
-        .container button,
-        .container .btn {
+        .class-search {
+            display: flex;
+            gap: 8px;
+        }
+
+        .class-search input {
+            width: 280px;
+            padding: 11px 14px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .class-search input:focus {
+            border-color: #315b96;
+            box-shadow: 0 0 0 2px rgba(49, 91, 150, 0.1);
+        }
+
+        .class-search input::placeholder {
+            color: #999;
+        }
+
+        .class-section-title {
+            font-size: 17px;
+            font-weight: bold;
+            color: #263b60;
+        }
+
+        .class-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .class-table th {
+            background: #263b60;
+            color: white;
+            padding: 13px 12px;
+            text-align: center;
+            font-size: 14px;
+            font-weight: bold;
+            border: 1px solid #263b60;
+        }
+
+        .class-table td {
+            padding: 12px;
+            text-align: center;
+            border: 1px solid #ddd;
+            font-size: 14px;
+            color: #444;
+        }
+
+        .class-table tbody tr:nth-child(even) {
+            background: #f8fafc;
+        }
+
+        .class-table tbody tr:hover {
+            background: #eef3f9;
+        }
+
+        .class-actions {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .class-btn {
+            display: inline-block;
+            padding: 8px 14px;
+            border: none;
+            border-radius: 6px;
+            color: white;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-search {
+            background: #315b96;
+        }
+
+        .btn-search:hover {
+            background: #263b60;
+        }
+
+        .btn-add {
+            background: #198754;
+            padding: 11px 18px;
             font-size: 14px;
         }
 
-        .container table {
+        .btn-add:hover {
+            background: #146c43;
+        }
+
+        .btn-detail {
+            background: #2563eb;
+        }
+
+        .btn-detail:hover {
+            background: #1d4ed8;
+        }
+
+        .btn-edit {
+            background: #e0a800;
+        }
+
+        .btn-edit:hover {
+            background: #c69500;
+        }
+
+        .btn-delete {
+            background: #dc3545;
+        }
+
+        .btn-delete:hover {
+            background: #bb2d3b;
+        }
+
+        .class-alert {
+            padding: 12px 15px;
+            margin-bottom: 18px;
+            border-radius: 6px;
             font-size: 14px;
+        }
+
+        .alert-success {
+            background: #d1e7dd;
+            color: #0f5132;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #842029;
+        }
+
+        .class-empty {
+            padding: 20px !important;
+            color: #777 !important;
+        }
+
+        .class-pagination {
+            margin-top: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .class-container {
+                margin: 20px 15px 0;
+                padding: 18px;
+            }
+
+            .class-toolbar {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .class-search {
+                width: 100%;
+            }
+
+            .class-search input {
+                width: 100%;
+            }
+
+            .class-actions {
+                flex-wrap: wrap;
+            }
         }
     </style>
 
-    <div class="py-8">
-        <div class="container">
+    <div class="py-6">
+        <div class="class-container">
 
-            <h2>Data Kelas</h2>
-            <p>Kelola data kelas dalam sistem informasi akademik.</p>
+            <h2 class="class-title">Data Kelas</h2>
+
+            <p class="class-description">
+                Kelola data kelas dalam sistem informasi akademik.
+            </p>
 
             @if(session('success'))
-                <div class="alert">
+                <div class="class-alert alert-success">
                     {{ session('success') }}
                 </div>
             @endif
 
             @if(session('error'))
-                <div class="alert error">
+                <div class="class-alert alert-error">
                     {{ session('error') }}
                 </div>
             @endif
 
-            <div class="toolbar">
-                <form action="{{ route('admin.classes.index') }}" method="GET">
+            <div class="class-toolbar">
+
+                <form action="{{ route('admin.classes.index') }}"
+                      method="GET"
+                      class="class-search">
+
                     <input
                         type="text"
                         name="search"
                         placeholder="Cari nama atau tingkat kelas..."
                         value="{{ request('search') }}"
                     >
-                    <button type="submit" class="btn">Cari</button>
+
+                    <button type="submit" class="class-btn btn-search">
+                        Cari
+                    </button>
                 </form>
 
-                <a href="{{ route('admin.classes.create') }}" class="btn add">
+                <a href="{{ route('admin.classes.create') }}"
+                   class="class-btn btn-add">
                     + Tambah Kelas
                 </a>
+
             </div>
 
-            <table>
-                <thead>
-                    <tr>
-                        <th>No</th>
-                        <th>Nama Kelas</th>
-                        <th>Tingkat</th>
-                        <th>Tahun Ajaran</th>
-                        <th>Aksi</th>
-                    </tr>
-                </thead>
+            <div class="class-section-title" style="margin-bottom: 15px;">
+                Daftar Data Kelas
+            </div>
 
-                <tbody>
-                    @forelse($classes as $class)
+            <div style="overflow-x: auto;">
+                <table class="class-table">
+                    <thead>
                         <tr>
-                            <td>{{ $loop->iteration + $classes->firstItem() - 1 }}</td>
-                            <td>{{ $class->class_name }}</td>
-                            <td>{{ $class->grade }}</td>
-                            <td>{{ $class->academic_year }}</td>
-                            <td>
-                                <div class="action">
-                                    <a href="{{ route('admin.classes.show', $class->id) }}" class="btn">Detail</a>
-                                    <a href="{{ route('admin.classes.edit', $class->id) }}" class="btn edit">Edit</a>
-
-                                    <form action="{{ route('admin.classes.destroy', $class->id) }}"
-                                          method="POST"
-                                          onsubmit="return confirm('Yakin ingin menghapus kelas ini?')">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="btn delete">Hapus</button>
-                                    </form>
-                                </div>
-                            </td>
+                            <th>No</th>
+                            <th>Nama Kelas</th>
+                            <th>Tingkat</th>
+                            <th>Tahun Ajaran</th>
+                            <th>Aksi</th>
                         </tr>
-                    @empty
-                        <tr>
-                            <td colspan="5" style="text-align:center;">
-                                Belum ada data kelas.
-                            </td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
+                    </thead>
 
-            <div style="margin-top:20px;">
+                    <tbody>
+                        @forelse($classes as $class)
+                            <tr>
+                                <td>
+                                    {{ $loop->iteration + $classes->firstItem() - 1 }}
+                                </td>
+
+                                <td>{{ $class->class_name }}</td>
+
+                                <td>{{ $class->grade }}</td>
+
+                                <td>{{ $class->academic_year }}</td>
+
+                                <td>
+                                    <div class="class-actions">
+
+                                        <a href="{{ route('admin.classes.show', $class->id) }}"
+                                           class="class-btn btn-detail">
+                                            Detail
+                                        </a>
+
+                                        <a href="{{ route('admin.classes.edit', $class->id) }}"
+                                           class="class-btn btn-edit">
+                                            Edit
+                                        </a>
+
+                                        <form action="{{ route('admin.classes.destroy', $class->id) }}"
+                                              method="POST"
+                                              onsubmit="return confirm('Yakin ingin menghapus kelas ini?')">
+
+                                            @csrf
+                                            @method('DELETE')
+
+                                            <button type="submit" class="class-btn btn-delete">
+                                                Hapus
+                                            </button>
+                                        </form>
+
+                                    </div>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="5" class="class-empty">
+                                    Belum ada data kelas.
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="class-pagination">
                 {{ $classes->links() }}
             </div>
 
