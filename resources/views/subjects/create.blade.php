@@ -1,50 +1,205 @@
 
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tambah Mata Pelajaran - SIAKAD</title>
+<x-app-layout>
+    <x-slot name="header">
+        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
+            Tambah Mata Pelajaran
+        </h2>
+    </x-slot>
+
     <style>
-        body { font-family: Arial, sans-serif; background: #f4f6f9; padding: 30px; }
-        .container { max-width: 650px; margin: auto; background: white; padding: 30px; border-radius: 10px; }
-        h2 { color: #263b60; }
-        label { display: block; margin-top: 18px; margin-bottom: 7px; }
-        input, textarea { width: 100%; padding: 12px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 5px; }
-        button, .back { padding: 11px 18px; border: none; border-radius: 5px; color: white; text-decoration: none; cursor: pointer; }
-        button { background: #198754; margin-top: 25px; }
-        .back { background: #6c757d; display: inline-block; margin-top: 25px; }
-        .error { color: #dc3545; font-size: 14px; margin-top: 5px; }
+        .subject-create-container {
+            max-width: 850px;
+            margin: auto;
+            padding: 30px 20px;
+        }
+
+        .subject-create-card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+        }
+
+        .subject-create-title {
+            color: #263b60;
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .subject-create-description {
+            color: #777;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        .subject-create-group {
+            margin-bottom: 20px;
+        }
+
+        .subject-create-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #263b60;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .subject-create-group input,
+        .subject-create-group textarea {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid #d5dce5;
+            border-radius: 7px;
+            font-size: 14px;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        .subject-create-group input:focus,
+        .subject-create-group textarea:focus {
+            border-color: #315b96;
+            box-shadow: 0 0 0 3px rgba(49, 91, 150, 0.1);
+        }
+
+        .subject-create-group textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .subject-create-group input::placeholder,
+        .subject-create-group textarea::placeholder {
+            color: #aaa;
+        }
+
+        .subject-create-error {
+            color: #dc3545;
+            font-size: 13px;
+            margin-top: 6px;
+        }
+
+        .subject-create-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 28px;
+            flex-wrap: wrap;
+        }
+
+        .subject-create-btn {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            padding: 11px 20px;
+            border: none;
+            border-radius: 7px;
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .subject-create-btn:hover {
+            opacity: 0.88;
+            transform: translateY(-1px);
+        }
+
+        .subject-create-btn.save {
+            background: #198754;
+        }
+
+        .subject-create-btn.back {
+            background: #6c757d;
+        }
+
+        @media (max-width: 600px) {
+            .subject-create-container {
+                padding: 20px 12px;
+            }
+
+            .subject-create-card {
+                padding: 22px 18px;
+            }
+
+            .subject-create-actions {
+                flex-direction: column;
+            }
+
+            .subject-create-btn {
+                width: 100%;
+            }
+        }
     </style>
-</head>
-<body>
 
-<div class="container">
-    <h2>Tambah Mata Pelajaran</h2>
-    <p>Masukkan informasi mata pelajaran yang akan ditambahkan.</p>
+    <div class="subject-create-container">
+        <div class="subject-create-card">
 
-    <form action="{{ route('subjects.store') }}" method="POST">
-        @csrf
+            <h3 class="subject-create-title">
+                Form Tambah Mata Pelajaran
+            </h3>
 
-        <label>Kode Mata Pelajaran</label>
-        <input type="text" name="code" value="{{ old('code') }}"
-            placeholder="Contoh: MTK001" required>
-        @error('code') <div class="error">{{ $message }}</div> @enderror
+            <p class="subject-create-description">
+                Masukkan informasi mata pelajaran yang akan ditambahkan ke dalam sistem akademik.
+            </p>
 
-        <label>Nama Mata Pelajaran</label>
-        <input type="text" name="name" value="{{ old('name') }}"
-            placeholder="Contoh: Matematika" required>
-        @error('name') <div class="error">{{ $message }}</div> @enderror
+            <form action="{{ route('admin.subjects.store') }}" method="POST">
+                @csrf
 
-        <label>Deskripsi</label>
-        <textarea name="description" rows="4"
-            placeholder="Masukkan deskripsi mata pelajaran">{{ old('description') }}</textarea>
-        @error('description') <div class="error">{{ $message }}</div> @enderror
+                <div class="subject-create-group">
+                    <label for="code">Kode Mata Pelajaran</label>
+                    <input
+                        type="text"
+                        id="code"
+                        name="code"
+                        value="{{ old('code') }}"
+                        placeholder="Contoh: MTK001"
+                        required
+                    >
+                    @error('code')
+                        <div class="subject-create-error">{{ $message }}</div>
+                    @enderror
+                </div>
 
-        <button type="submit">Simpan Data</button>
-        <a href="{{ route('subjects.index') }}" class="back">Kembali</a>
-    </form>
-</div>
+                <div class="subject-create-group">
+                    <label for="name">Nama Mata Pelajaran</label>
+                    <input
+                        type="text"
+                        id="name"
+                        name="name"
+                        value="{{ old('name') }}"
+                        placeholder="Contoh: Matematika"
+                        required
+                    >
+                    @error('name')
+                        <div class="subject-create-error">{{ $message }}</div>
+                    @enderror
+                </div>
 
-</body>
-</html>
+                <div class="subject-create-group">
+                    <label for="description">Deskripsi</label>
+                    <textarea
+                        id="description"
+                        name="description"
+                        placeholder="Masukkan deskripsi mata pelajaran"
+                    >{{ old('description') }}</textarea>
+                    @error('description')
+                        <div class="subject-create-error">{{ $message }}</div>
+                    @enderror
+                </div>
+
+                <div class="subject-create-actions">
+                    <button type="submit" class="subject-create-btn save">
+                        Simpan Data
+                    </button>
+
+                    <a href="{{ route('admin.subjects.index') }}"
+                       class="subject-create-btn back">
+                        Kembali
+                    </a>
+                </div>
+            </form>
+
+        </div>
+    </div>
+</x-app-layout>

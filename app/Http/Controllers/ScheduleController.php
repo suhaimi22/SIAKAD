@@ -67,7 +67,7 @@ class ScheduleController extends Controller
 
         Schedule::create($validated);
 
-        return redirect()->route('schedules.index')
+        return redirect()->route('admin.schedules.index')
             ->with('success', 'Jadwal pelajaran berhasil ditambahkan.');
     }
 
@@ -112,7 +112,7 @@ class ScheduleController extends Controller
 
         $schedule->update($validated);
 
-        return redirect()->route('schedules.index')
+        return redirect()->route('admin.schedules.index')
             ->with('success', 'Jadwal pelajaran berhasil diperbarui.');
     }
 
@@ -120,7 +120,7 @@ class ScheduleController extends Controller
     {
         $schedule->delete();
 
-        return redirect()->route('schedules.index')
+        return redirect()->route('admin.schedules.index')
             ->with('success', 'Jadwal pelajaran berhasil dihapus.');
     }
 
