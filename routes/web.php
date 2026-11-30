@@ -1,11 +1,10 @@
-
 <?php
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Admin\GuruController;
+use App\Http\Controllers\Admin\StudentController;
 use App\Http\Controllers\SubjectController;
-use App\Http\Controllers\StudentController;
 use App\Http\Controllers\ScheduleController;
 use App\Http\Controllers\SchoolClassController;
 
