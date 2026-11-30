@@ -77,28 +77,28 @@
                             <p><strong>Lihat Data Guru →</strong></p>
                         </a>
 
-                        <a href="{{ route('students.index') }}"
+                        <a href="{{ route('admin.students.index') }}"
                         class="menu-card" style="background:#dcfce7; color:#166534;">
                             <h4>Data Siswa</h4>
                             <p>Kelola identitas dan data akademik siswa.</p>
                             <p><strong>Lihat Data Siswa →</strong></p>
                         </a>
 
-                        <a href="{{ route('classes.index') }}"
+                        <a href="{{ route('admin.classes.index') }}"
                         class="menu-card" style="background:#fef3c7; color:#92400e;">
                             <h4>Data Kelas</h4>
                             <p>Kelola kelas dan tahun ajaran.</p>
                             <p><strong>Lihat Data Kelas →</strong></p>
                         </a>
 
-                        <a href="{{ route('subjects.index') }}"
+                        <a href="{{ route('admin.subjects.index') }}"
                         class="menu-card" style="background:#f3e8ff; color:#6b21a8;">
                             <h4>Mata Pelajaran</h4>
                             <p>Kelola data mata pelajaran sekolah.</p>
                             <p><strong>Lihat Mata Pelajaran →</strong></p>
                         </a>
 
-                        <a href="{{ route('schedules.index') }}"
+                        <a href="{{ route('admin.schedules.index') }}"
                         class="menu-card" style="background:#fee2e2; color:#991b1b;">
                             <h4>Jadwal Pelajaran</h4>
                             <p>Kelola jadwal kelas, guru, dan mata pelajaran.</p>

@@ -8,29 +8,28 @@ use Illuminate\Validation\Rule;
 
 class SchoolClassController extends Controller
 {
-    // Menampilkan seluruh data kelas
     public function index(Request $request)
     {
         $classes = SchoolClass::query()
             ->when($request->search, function ($query, $search) {
-                $query->where('class_name', 'like', "%{$search}%")
-                      ->orWhere('grade', 'like', "%{$search}%")
-                      ->orWhere('academic_year', 'like', "%{$search}%");
+                $query->where(function ($q) use ($search) {
+                    $q->where('class_name', 'like', "%{$search}%")
+                        ->orWhere('grade', 'like', "%{$search}%")
+                        ->orWhere('academic_year', 'like', "%{$search}%");
+                });
             })
             ->orderBy('class_name')
             ->paginate(10)
             ->withQueryString();
 
-        return view('classes.index', compact('classes'));
+        return view('admin.classes.index', compact('classes'));
     }
 
-    // Menampilkan halaman tambah kelas
     public function create()
     {
         return view('classes.create');
     }
 
-    // Menyimpan data kelas baru
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -42,11 +41,10 @@ class SchoolClassController extends Controller
         SchoolClass::create($validated);
 
         return redirect()
-            ->route('classes.index')
+            ->route('admin.classes.index')
             ->with('success', 'Data kelas berhasil ditambahkan.');
     }
 
-    // Menampilkan detail kelas
     public function show($id)
     {
         $schoolClass = SchoolClass::with('students', 'schedules')
@@ -55,7 +53,6 @@ class SchoolClassController extends Controller
         return view('classes.show', compact('schoolClass'));
     }
 
-    // Menampilkan halaman edit kelas
     public function edit($id)
     {
         $schoolClass = SchoolClass::findOrFail($id);
@@ -63,7 +60,6 @@ class SchoolClassController extends Controller
         return view('classes.edit', compact('schoolClass'));
     }
 
-    // Memperbarui data kelas
     public function update(Request $request, $id)
     {
         $schoolClass = SchoolClass::findOrFail($id);
@@ -83,7 +79,7 @@ class SchoolClassController extends Controller
         $schoolClass->update($validated);
 
         return redirect()
-            ->route('classes.index')
+            ->route('admin.classes.index')
             ->with('success', 'Data kelas berhasil diperbarui.');
     }
 
@@ -91,17 +87,19 @@ class SchoolClassController extends Controller
     {
         $schoolClass = SchoolClass::findOrFail($id);
 
-        if ($schoolClass->students()->exists() ||
-            $schoolClass->schedules()->exists()) {
+        if (
+            $schoolClass->students()->exists() ||
+            $schoolClass->schedules()->exists()
+        ) {
             return redirect()
-                ->route('classes.index')
-                ->with('error', 'Kelas tidak dapat dihapus karena masih memiliki data siswa atau jadwal.');
+                ->route('admin.classes.index')
+                ->with('error', 'Kelas tidak dapat dihapus karena masih memiliki data murid atau jadwal.');
         }
 
         $schoolClass->delete();
 
         return redirect()
-            ->route('classes.index')
+            ->route('admin.classes.index')
             ->with('success', 'Data kelas berhasil dihapus.');
     }
 }
