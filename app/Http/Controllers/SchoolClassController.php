@@ -27,7 +27,7 @@ class SchoolClassController extends Controller
 
     public function create()
     {
-        return view('classes.create');
+        return view('admin.classes.create');
     }
 
     public function store(Request $request)
