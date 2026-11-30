@@ -114,7 +114,7 @@
 
     <div class="toolbar">
 
-        <form action="{{ route('classes.index') }}" method="GET">
+        <form action="{{ route('admin.classes.index') }}" method="GET">
             <input
                 type="text"
                 name="search"
@@ -124,7 +124,7 @@
             <button type="submit">Cari</button>
         </form>
 
-        <a href="{{ route('classes.create') }}" class="btn add">
+        <a href="{{ route('admin.classes.create') }}" class="btn add">
             + Tambah Kelas
         </a>
 
@@ -150,13 +150,13 @@
                     <td>{{ $class->academic_year }}</td>
                     <td>
                         <div class="action">
-                            <a href="{{ route('classes.show', $class->id) }}"
+                            <a href="{{ route('admin.classes.show', $class->id) }}"
                                class="btn">Detail</a>
 
-                            <a href="{{ route('classes.edit', $class->id) }}"
+                            <a href="{{ route('admin.classes.edit', $class->id) }}"
                                class="btn edit">Edit</a>
 
-                            <form action="{{ route('classes.destroy', $class->id) }}"
+                            <form action="{{ route('admin.classes.destroy', $class->id) }}"
                                   method="POST"
                                   onsubmit="return confirm('Yakin ingin menghapus kelas ini?')">
                                 @csrf

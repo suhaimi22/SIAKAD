@@ -73,7 +73,7 @@
     <h3>Jumlah Jadwal Pelajaran</h3>
     <p>{{ $schoolClass->schedules->count() }} jadwal</p>
 
-    <a href="{{ route('classes.index') }}" class="back">
+    <a href="{{ route('admin.classes.index') }}" class="back">
         Kembali
     </a>
 </div>

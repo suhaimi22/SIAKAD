@@ -2,6 +2,8 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+
+    
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Edit Kelas - SIAKAD</title>
@@ -68,7 +70,7 @@
     <h2>Edit Data Kelas</h2>
     <p>Perbarui informasi kelas berikut.</p>
 
-    <form action="{{ route('classes.update', $schoolClass->id) }}" method="POST">
+    <form action="{{ route('admin.classes.update', $schoolClass->id) }}" method="POST">
         @csrf
         @method('PUT')
 
@@ -95,7 +97,7 @@
 
         <button type="submit">Simpan Perubahan</button>
 
-        <a href="{{ route('classes.index') }}" class="back">Kembali</a>
+        <a href="{{ route('admin.classes.index') }}" class="back">Kembali</a>
     </form>
 </div>
 

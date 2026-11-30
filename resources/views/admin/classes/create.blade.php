@@ -73,7 +73,7 @@
     <h2>Tambah Data Kelas</h2>
     <p>Masukkan informasi kelas yang akan ditambahkan.</p>
 
-    <form action="{{ route('classes.store') }}" method="POST">
+    <form action="{{ route('admin.classes.store') }}" method="POST">
         @csrf
 
         <label>Nama Kelas</label>
@@ -114,7 +114,7 @@
 
         <button type="submit">Simpan Data</button>
 
-        <a href="{{ route('classes.index') }}" class="back">
+        <a href="{{ route('admin.classes.index') }}" class="back">
             Kembali
         </a>
 
