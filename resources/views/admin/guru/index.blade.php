@@ -147,6 +147,33 @@
             color: #777;
             text-align: center;
         }
+        
+        .btn-back {
+            background: #6c757d;
+            margin-top: 22px;
+        }
+
+        .guru-toolbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-back {
+            background: #6c757d;
+            margin-top: 0;
+        }
+
+        @media (max-width: 650px) {
+            .guru-toolbar-actions {
+                width: 100%;
+            }
+
+            .guru-toolbar-actions .guru-btn {
+                flex: 1;
+                text-align: center;
+            }
+        }
 
         @media (max-width: 650px) {
             .guru-container {
@@ -184,12 +211,20 @@
             @endif
 
             <div class="guru-toolbar">
+                
                 <h3 class="guru-section-title">Daftar Akun Guru</h3>
 
-                <a href="{{ route('admin.guru.create') }}"
-                   class="guru-btn btn-add">
-                    + Tambah Guru
-                </a>
+                <div class="guru-toolbar-actions">
+                    <a href="{{ route('admin.dashboard') }}"
+                        class="guru-btn btn-back">
+                        Kembali
+                    </a>
+
+                    <a href="{{ route('admin.guru.create') }}"
+                        class="guru-btn btn-add">
+                        + Tambah Guru
+                    </a>
+                </div>
             </div>
 
             <div class="guru-table-wrapper">
@@ -249,7 +284,7 @@
                     </tbody>
                 </table>
             </div>
-
         </div>
     </div>
+    
 </x-app-layout>
