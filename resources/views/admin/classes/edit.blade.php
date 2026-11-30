@@ -1,105 +1,250 @@
 
-<!DOCTYPE html>
-<html lang="id">
-<head>
+<x-app-layout>
+    <x-slot name="header">
+        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
+            Edit Data Kelas
+        </h2>
+    </x-slot>
 
-    
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Edit Kelas - SIAKAD</title>
     <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f4f6f9;
+        .class-edit-container {
+            max-width: 850px;
+            margin: 32px auto 0;
             padding: 30px;
-        }
-
-        .container {
-            max-width: 650px;
-            margin: auto;
             background: white;
-            padding: 30px;
-            border-radius: 10px;
+            border-radius: 12px;
+            font-family: Arial, sans-serif;
+            color: #333;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
         }
 
-        h2 { color: #263b60; }
+        .edit-heading {
+            margin-bottom: 28px;
+        }
 
-        label {
+        .edit-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #263b60;
+            margin-bottom: 8px;
+        }
+
+        .edit-description {
+            font-size: 14px;
+            color: #777;
+        }
+
+        .edit-section-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #263b60;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .class-form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
             display: block;
-            margin-top: 18px;
-            margin-bottom: 7px;
+            margin-bottom: 9px;
+            font-size: 14px;
+            font-weight: bold;
+            color: #374151;
         }
 
-        input {
+        .form-control {
             width: 100%;
-            padding: 12px;
+            padding: 12px 14px;
             box-sizing: border-box;
-            border: 1px solid #ccc;
-            border-radius: 5px;
+            border: 1px solid #d1d5db;
+            border-radius: 7px;
+            background: #fff;
+            color: #333;
+            font-size: 14px;
+            outline: none;
+            transition: 0.2s;
         }
 
-        button, .back {
-            padding: 11px 18px;
-            border: none;
+        .form-control:focus {
+            border-color: #315b96;
+            box-shadow: 0 0 0 3px rgba(49, 91, 150, 0.1);
+        }
+
+        .form-error {
+            color: #dc3545;
+            font-size: 12px;
+            margin-top: 6px;
+        }
+
+        .edit-note {
+            padding: 14px 16px;
+            background: #f4f6f9;
+            border-left: 4px solid #315b96;
             border-radius: 5px;
+            color: #64748b;
+            font-size: 13px;
+            line-height: 1.6;
+            margin-top: 5px;
+        }
+
+        .edit-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 30px;
+            padding-top: 22px;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .edit-btn {
+            display: inline-block;
+            padding: 11px 20px;
+            border: none;
+            border-radius: 6px;
             color: white;
             text-decoration: none;
-            cursor: pointer;
-        }
-
-        button {
-            background: #198754;
-            margin-top: 25px;
-        }
-
-        .back {
-            background: #6c757d;
-            display: inline-block;
-            margin-top: 25px;
-        }
-
-        .error {
-            color: #dc3545;
             font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-back {
+            background: #64748b;
+        }
+
+        .btn-save {
+            background: #198754;
+        }
+
+        .btn-back:hover {
+            background: #475569;
+        }
+
+        .btn-save:hover {
+            background: #146c43;
+        }
+
+        @media (max-width: 600px) {
+            .class-edit-container {
+                margin: 20px 15px 0;
+                padding: 20px;
+            }
+
+            .class-form-grid {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+
+            .edit-actions {
+                flex-direction: column;
+            }
+
+            .edit-btn {
+                text-align: center;
+            }
         }
     </style>
-</head>
-<body>
 
-<div class="container">
-    <h2>Edit Data Kelas</h2>
-    <p>Perbarui informasi kelas berikut.</p>
+    <div class="py-6">
+        <div class="class-edit-container">
 
-    <form action="{{ route('admin.classes.update', $schoolClass->id) }}" method="POST">
-        @csrf
-        @method('PUT')
+            <div class="edit-heading">
+                <h2 class="edit-title">Edit Informasi Kelas</h2>
+                <p class="edit-description">
+                    Perbarui informasi kelas dengan mengisi formulir berikut.
+                </p>
+            </div>
 
-        <label>Nama Kelas</label>
-        <input type="text" name="class_name"
-            value="{{ old('class_name', $schoolClass->class_name) }}" required>
-        @error('class_name')
-            <div class="error">{{ $message }}</div>
-        @enderror
+            <h3 class="edit-section-title">Informasi Akademik</h3>
 
-        <label>Tingkat</label>
-        <input type="text" name="grade"
-            value="{{ old('grade', $schoolClass->grade) }}" required>
-        @error('grade')
-            <div class="error">{{ $message }}</div>
-        @enderror
+            <form action="{{ route('admin.classes.update', $schoolClass->id) }}"
+                  method="POST">
 
-        <label>Tahun Ajaran</label>
-        <input type="text" name="academic_year"
-            value="{{ old('academic_year', $schoolClass->academic_year) }}" required>
-        @error('academic_year')
-            <div class="error">{{ $message }}</div>
-        @enderror
+                @csrf
+                @method('PUT')
 
-        <button type="submit">Simpan Perubahan</button>
+                <div class="class-form-grid">
 
-        <a href="{{ route('admin.classes.index') }}" class="back">Kembali</a>
-    </form>
-</div>
+                    <div class="form-group">
+                        <label for="class_name">Nama Kelas</label>
+                        <input
+                            type="text"
+                            id="class_name"
+                            name="class_name"
+                            class="form-control"
+                            placeholder="Contoh: X IPA 1"
+                            value="{{ old('class_name', $schoolClass->class_name) }}"
+                            required
+                        >
 
-</body>
-</html>
+                        @error('class_name')
+                            <p class="form-error">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div class="form-group">
+                        <label for="grade">Tingkat</label>
+                        <input
+                            type="text"
+                            id="grade"
+                            name="grade"
+                            class="form-control"
+                            placeholder="Contoh: X"
+                            value="{{ old('grade', $schoolClass->grade) }}"
+                            required
+                        >
+
+                        @error('grade')
+                            <p class="form-error">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div class="form-group">
+                        <label for="academic_year">Tahun Ajaran</label>
+                        <input
+                            type="text"
+                            id="academic_year"
+                            name="academic_year"
+                            class="form-control"
+                            placeholder="Contoh: 2026/2027"
+                            value="{{ old('academic_year', $schoolClass->academic_year) }}"
+                            required
+                        >
+
+                        @error('academic_year')
+                            <p class="form-error">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                </div>
+
+                <div class="edit-note">
+                    Pastikan nama kelas, tingkat, dan tahun ajaran sudah benar
+                    sebelum menyimpan perubahan.
+                </div>
+
+                <div class="edit-actions">
+                    <a href="{{ route('admin.classes.index') }}"
+                       class="edit-btn btn-back">
+                        Kembali
+                    </a>
+
+                    <button type="submit" class="edit-btn btn-save">
+                        Simpan Perubahan
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</x-app-layout>

@@ -50,14 +50,14 @@ class SchoolClassController extends Controller
         $schoolClass = SchoolClass::with('students', 'schedules')
             ->findOrFail($id);
 
-        return view('classes.show', compact('schoolClass'));
+        return view('admin.classes.show', compact('schoolClass'));
     }
 
     public function edit($id)
     {
         $schoolClass = SchoolClass::findOrFail($id);
 
-        return view('classes.edit', compact('schoolClass'));
+        return view('admin.classes.edit', compact('schoolClass'));
     }
 
     public function update(Request $request, $id)
