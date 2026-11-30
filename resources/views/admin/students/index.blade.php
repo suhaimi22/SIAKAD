@@ -13,7 +13,6 @@
             padding: 25px;
             background: white;
             border-radius: 10px;
-            font-family: Arial, sans-serif;
             font-size: 14px;
             color: #333;
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);

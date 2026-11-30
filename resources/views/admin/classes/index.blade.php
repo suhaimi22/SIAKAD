@@ -1,4 +1,3 @@
-
 <x-app-layout>
     <x-slot name="header">
         <h2 class="font-semibold text-xl text-gray-800 leading-tight">
@@ -7,13 +6,13 @@
     </x-slot>
 
     <style>
+
         .class-container {
             max-width: 1100px;
             margin: 32px auto 0;
             padding: 25px;
             background: white;
             border-radius: 10px;
-            font-family: Arial, sans-serif;
             font-size: 14px;
             color: #333;
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);

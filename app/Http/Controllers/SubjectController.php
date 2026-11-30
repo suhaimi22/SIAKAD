@@ -43,7 +43,7 @@ class SubjectController extends Controller
         Subject::create($validated);
 
         return redirect()
-            ->route('subjects.index')
+            ->route('admin.subjects.index')
             ->with('success', 'Mata pelajaran berhasil ditambahkan.');
     }
 
@@ -83,7 +83,7 @@ class SubjectController extends Controller
         $subject->update($validated);
 
         return redirect()
-            ->route('subjects.index')
+            ->route('admin.subjects.index')
             ->with('success', 'Mata pelajaran berhasil diperbarui.');
     }
 
@@ -94,14 +94,14 @@ class SubjectController extends Controller
 
         if ($subject->schedules()->exists()) {
             return redirect()
-                ->route('subjects.index')
+                ->route('admin.subjects.index')
                 ->with('error', 'Mata pelajaran tidak dapat dihapus karena masih digunakan dalam jadwal.');
         }
 
         $subject->delete();
 
         return redirect()
-            ->route('subjects.index')
+            ->route('admin.subjects.index')
             ->with('success', 'Mata pelajaran berhasil dihapus.');
     }
 }

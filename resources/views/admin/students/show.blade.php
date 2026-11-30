@@ -14,7 +14,6 @@
             background: #ffffff;
             border-radius: 12px;
             box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
-            font-family: Arial, sans-serif;
             color: #333;
         }
 
