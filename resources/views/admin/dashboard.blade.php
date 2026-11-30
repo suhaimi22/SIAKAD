@@ -17,9 +17,8 @@
                 <p class="mt-2 text-gray-600">
                     Anda masuk sebagai Administrator SIAKAD.
                 </p>
-
+                    
                 
-                            
                 <!-- Menu Dashboard -->
                 
                     <style>
