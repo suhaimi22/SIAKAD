@@ -6,93 +6,251 @@
         </h2>
     </x-slot>
 
-    <div class="py-8">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+    <style>
+        .guru-container {
+            max-width: 1100px;
+            margin: 32px auto 0;
+            padding: 25px;
+            background: white;
+            border-radius: 12px;
+            font-family: Arial, sans-serif;
+            color: #333;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .guru-heading {
+            margin-bottom: 25px;
+        }
+
+        .guru-title {
+            font-size: 23px;
+            font-weight: bold;
+            color: #263b60;
+            margin-bottom: 7px;
+        }
+
+        .guru-description {
+            color: #777;
+            font-size: 14px;
+        }
+
+        .guru-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 22px;
+        }
+
+        .guru-section-title {
+            font-size: 17px;
+            font-weight: bold;
+            color: #263b60;
+        }
+
+        .guru-btn {
+            display: inline-block;
+            padding: 9px 15px;
+            border: none;
+            border-radius: 6px;
+            color: white;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-add {
+            background: #198754;
+        }
+
+        .btn-add:hover {
+            background: #146c43;
+        }
+
+        .btn-edit {
+            background: #eab308;
+        }
+
+        .btn-edit:hover {
+            background: #ca8a04;
+        }
+
+        .btn-delete {
+            background: #dc3545;
+        }
+
+        .btn-delete:hover {
+            background: #bb2d3b;
+        }
+
+        .guru-alert {
+            padding: 13px 16px;
+            margin-bottom: 20px;
+            border-radius: 7px;
+            font-size: 14px;
+        }
+
+        .alert-success {
+            background: #d1e7dd;
+            color: #0f5132;
+            border: 1px solid #badbcc;
+        }
+
+        .guru-table-wrapper {
+            overflow-x: auto;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+        }
+
+        .guru-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        .guru-table th {
+            background: #263b60;
+            color: white;
+            padding: 14px 12px;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        .guru-table td {
+            padding: 13px 12px;
+            border-bottom: 1px solid #e5e7eb;
+            text-align: center;
+        }
+
+        .guru-table tbody tr:nth-child(even) {
+            background: #f8fafc;
+        }
+
+        .guru-table tbody tr:hover {
+            background: #eef3fa;
+        }
+
+        .guru-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .guru-actions {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .guru-empty {
+            padding: 25px !important;
+            color: #777;
+            text-align: center;
+        }
+
+        @media (max-width: 650px) {
+            .guru-container {
+                margin: 20px 15px 0;
+                padding: 18px;
+            }
+
+            .guru-toolbar {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .btn-add {
+                width: 100%;
+                text-align: center;
+            }
+        }
+    </style>
+
+    <div class="py-6">
+        <div class="guru-container">
+
+            <div class="guru-heading">
+                <h2 class="guru-title">Manajemen Akun Guru</h2>
+                <p class="guru-description">
+                    Kelola informasi akun dan identitas guru yang terdaftar
+                    dalam sistem akademik.
+                </p>
+            </div>
 
             @if (session('success'))
-                <div class="mb-4 p-4 bg-green-100 text-green-700 rounded">
+                <div class="guru-alert alert-success">
                     {{ session('success') }}
                 </div>
             @endif
 
-            <div class="bg-white p-6 shadow-sm rounded-lg " style="margin-top: 32px;">
+            <div class="guru-toolbar">
+                <h3 class="guru-section-title">Daftar Akun Guru</h3>
 
-                <div class="flex justify-between items-center mb-6">
-                    <h3 class="text-lg font-bold">Daftar Akun Guru</h3>
-
-                    <a href="{{ route('admin.guru.create') }}"
-                        style="display:inline-block; background-color:#2563eb; color:#ffffff; padding:10px 18px; border-radius:8px; text-decoration:none; font-weight:bold;">
-                        + Tambah Guru
-                    </a>
-                </div>
-
-                <div class="overflow-x-auto">
-                    <table class="w-full border-collapse border">
-                        <thead class="bg-gray-100">
-                            <tr>
-                                <th class="border p-3 text-center">No</th>
-                                <th class="border p-3 text-center">Nama</th>
-                                <th class="border p-3 text-center">NIP</th>
-                                <th class="border p-3 text-center">Email</th>
-                                <th class="border p-3 text-center">Aksi</th>
-                            </tr>
-                        </thead>
-
-                        <tbody>
-                            @forelse ($gurus as $guru)
-                                <tr>
-                                    <td class="border p-3 text-center">
-                                        {{ $loop->iteration }}
-                                    </td>
-
-                                    <td class="border p-3 text-center">
-                                        {{ $guru->name }}
-                                    </td>
-
-                                    <td class="border p-3 text-center">
-                                        {{ $guru->teacher?->nip ?? '-' }}
-                                    </td>
-
-                                    <td class="border p-3 text-center">
-                                        {{ $guru->email }}
-                                    </td>
-
-                                    <td class="border p-3 text-center">
-                                        <div class="flex items-center justify-center gap-2">
-
-                                            <a href="{{ route('admin.guru.edit', $guru->id) }}"
-                                                style="display:inline-block; background-color:#eab308; color:#ffffff; padding:8px 14px; border-radius:6px; text-decoration:none; font-weight:bold;">
-                                                Edit
-                                            </a>
-
-                                            <form action="{{ route('admin.guru.destroy', $guru->id) }}"
-                                                method="POST"
-                                                onsubmit="return confirm('Yakin ingin menghapus akun Guru ini?')">
-
-                                                @csrf
-                                                @method('DELETE')
-
-                                                <button type="submit"
-                                                    style="background-color:#dc2626; color:#ffffff; padding:8px 14px; border:none; border-radius:6px; font-weight:bold; cursor:pointer;">
-                                                    Hapus
-                                                </button>
-                                            </form>
-
-                                        </div>
-                                    </td>
-                                </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="5" class="border p-4 text-center text-gray-500">
-                                        Belum ada akun Guru.
-                                    </td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
-
+                <a href="{{ route('admin.guru.create') }}"
+                   class="guru-btn btn-add">
+                    + Tambah Guru
+                </a>
             </div>
+
+            <div class="guru-table-wrapper">
+                <table class="guru-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 65px;">No.</th>
+                            <th>Nama Guru</th>
+                            <th>NIP</th>
+                            <th>Email</th>
+                            <th style="width: 180px;">Aksi</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @forelse ($gurus as $guru)
+                            <tr>
+                                <td>{{ $loop->iteration }}</td>
+
+                                <td>{{ $guru->name }}</td>
+
+                                <td>{{ $guru->teacher?->nip ?? '-' }}</td>
+
+                                <td>{{ $guru->email }}</td>
+
+                                <td>
+                                    <div class="guru-actions">
+
+                                        <a href="{{ route('admin.guru.edit', $guru->id) }}"
+                                           class="guru-btn btn-edit">
+                                            Edit
+                                        </a>
+
+                                        <form action="{{ route('admin.guru.destroy', $guru->id) }}"
+                                              method="POST"
+                                              onsubmit="return confirm('Yakin ingin menghapus akun Guru ini?')">
+
+                                            @csrf
+                                            @method('DELETE')
+
+                                            <button type="submit"
+                                                    class="guru-btn btn-delete">
+                                                Hapus
+                                            </button>
+                                        </form>
+
+                                    </div>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="5" class="guru-empty">
+                                    Belum ada akun Guru yang terdaftar.
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+
         </div>
     </div>
 </x-app-layout>
