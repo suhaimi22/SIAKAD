@@ -138,7 +138,6 @@
 
         .subject-btn.back {
             background: #6c757d;
-            margin-top: 22px;
         }
 
         .subject-table-wrapper {
@@ -273,8 +272,8 @@
         <div class="subject-toolbar">
 
             <form action="{{ route('admin.subjects.index') }}"
-                  method="GET"
-                  class="subject-search">
+                method="GET"
+                class="subject-search">
 
                 <input
                     type="text"
@@ -288,10 +287,18 @@
                 </button>
             </form>
 
-            <a href="{{ route('admin.subjects.create') }}"
-               class="subject-btn add">
-                + Tambah Mata Pelajaran
-            </a>
+            <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                <a href="{{ route('admin.dashboard') }}"
+                class="subject-btn back">
+                    Kembali
+                </a>
+
+                <a href="{{ route('admin.subjects.create') }}"
+                class="subject-btn add">
+                    + Tambah Mata Pelajaran
+                </a>
+            </div>
+
 
         </div>
 
@@ -372,11 +379,6 @@
         <div class="subject-pagination">
             {{ $subjects->links() }}
         </div>
-
-        <a href="{{ route('admin.students.index') }}"
-           class="subject-btn back">
-            ← Kembali ke Data Siswa
-        </a>
 
     </div>
 </div>

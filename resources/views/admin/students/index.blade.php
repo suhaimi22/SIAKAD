@@ -62,6 +62,20 @@
             color: #444;
         }
 
+        .student-toolbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-back {
+            background: #6c757d;
+        }
+
+        .btn-back:hover {
+            background: #5a6268;
+        }
+
         .student-table tbody tr:nth-child(even) {
             background: #f8fafc;
         }
@@ -78,8 +92,13 @@
         }
 
         .student-btn {
-            display: inline-block;
-            padding: 8px 14px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            line-height: 1;
+            box-sizing: border-box;
+            padding: 11px 18px;
             border: none;
             border-radius: 6px;
             color: white;
@@ -88,6 +107,17 @@
             font-weight: bold;
             cursor: pointer;
             transition: 0.2s;
+        }
+
+        .student-toolbar-actions .student-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            height: 42px;
+            padding: 0 18px;
+            box-sizing: border-box;
+            line-height: 1;
+            text-align: center;
         }
 
         .btn-add {
@@ -175,10 +205,17 @@
                     Daftar Data Murid
                 </h3>
 
-                <a href="{{ route('admin.students.create') }}"
-                   class="student-btn btn-add">
-                    + Tambah Murid
-                </a>
+                <div class="student-toolbar-actions">
+                    <a href="{{ route('admin.dashboard') }}"
+                        class="student-btn btn-back">
+                        Kembali
+                    </a>
+
+                    <a href="{{ route('admin.students.create') }}"
+                        class="student-btn btn-add">
+                        + Tambah Murid
+                    </a>
+                </div>
             </div>
 
             <div style="overflow-x: auto;">

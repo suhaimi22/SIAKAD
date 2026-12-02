@@ -127,6 +127,26 @@
             background: #263b60;
         }
 
+        .btn-back {
+            background: #6c757d;
+        }
+
+        .btn-back:hover {
+            background: #5a6268;
+        }
+
+        .class-toolbar-actions .class-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            height: 42px;
+            padding: 0 18px;
+            box-sizing: border-box;
+            line-height: 1;
+            text-align: center;
+            font-size: 14px;
+        }
+
         .btn-add {
             background: #198754;
             padding: 11px 18px;
@@ -236,8 +256,8 @@
             <div class="class-toolbar">
 
                 <form action="{{ route('admin.classes.index') }}"
-                      method="GET"
-                      class="class-search">
+                    method="GET"
+                    class="class-search">
 
                     <input
                         type="text"
@@ -251,10 +271,17 @@
                     </button>
                 </form>
 
-                <a href="{{ route('admin.classes.create') }}"
-                   class="class-btn btn-add">
-                    + Tambah Kelas
-                </a>
+                <div class="class-toolbar-actions">
+                    <a href="{{ route('admin.dashboard') }}"
+                    class="class-btn btn-back">
+                        Kembali
+                    </a>
+
+                    <a href="{{ route('admin.classes.create') }}"
+                    class="class-btn btn-add">
+                        + Tambah Kelas
+                    </a>
+                </div>
 
             </div>
 

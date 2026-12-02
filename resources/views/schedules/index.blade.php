@@ -253,7 +253,7 @@
                 </div>
 
                 <div class="flex gap-2 flex-wrap">
-                    <a href="{{ route('admin.students.index') }}" class="schedule-button btn-back">
+                    <a href="{{ route('admin.dashboard') }}" class="schedule-button btn-back">
                         Kembali
                     </a>
 
