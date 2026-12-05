@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\StudentController;
 use App\Http\Controllers\SubjectController;
 use App\Http\Controllers\ScheduleController;
 use App\Http\Controllers\SchoolClassController;
+use App\Http\Controllers\Guru\GuruJadwalController;
 
 Route::get('/', function () {
     return redirect()->route('login');
@@ -58,15 +59,12 @@ Route::middleware('auth')->group(function () {
         });
 
     // Fitur khusus Guru
-    Route::middleware('role:guru')
-        ->prefix('guru')
-        ->name('guru.')
-        ->group(function () {
+    Route::middleware('role:guru')->prefix('guru')->name('guru.')->group(function () {
+        Route::get('/dashboard', fn()=>view('guru.dashboard'))->name('dashboard');
 
-            Route::get('/dashboard', function () {
-                return view('guru.dashboard');
-            })->name('dashboard');
-        });
+        Route::get('/jadwal-mengajar', [GuruJadwalController::class, 'index'])
+            ->name('jadwal.index');
+    });
 
     // Profil pengguna
     Route::get('/profile', [ProfileController::class, 'edit'])
