@@ -6,23 +6,23 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::table('classes', function (Blueprint $table) {
-            //
+            $table->string('class_name');
+            $table->string('grade');
+            $table->string('academic_year');
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::table('classes', function (Blueprint $table) {
-            //
+            $table->dropColumn([
+                'class_name',
+                'grade',
+                'academic_year',
+            ]);
         });
     }
 };
