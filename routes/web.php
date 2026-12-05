@@ -8,6 +8,7 @@ use App\Http\Controllers\SubjectController;
 use App\Http\Controllers\ScheduleController;
 use App\Http\Controllers\SchoolClassController;
 use App\Http\Controllers\Guru\GuruJadwalController;
+use App\Http\Controllers\Guru\GuruKelasController;
 
 Route::get('/', function () {
     return redirect()->route('login');
@@ -62,8 +63,16 @@ Route::middleware('auth')->group(function () {
     Route::middleware('role:guru')->prefix('guru')->name('guru.')->group(function () {
         Route::get('/dashboard', fn()=>view('guru.dashboard'))->name('dashboard');
 
+        // Jadwal Mengajar Guru
         Route::get('/jadwal-mengajar', [GuruJadwalController::class, 'index'])
             ->name('jadwal.index');
+
+        // Kelas dan Data Siswa Guru Mapel
+        Route::get('/kelas', [GuruKelasController::class, 'index'])
+            ->name('kelas.index');
+
+        Route::get('/kelas/{id}', [GuruKelasController::class, 'show'])
+            ->name('kelas.show');
     });
 
     // Profil pengguna
