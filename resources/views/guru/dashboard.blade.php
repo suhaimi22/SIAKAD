@@ -21,7 +21,7 @@
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
 
                     <!-- Jadwal Mengajar -->
-                    <a href="#"
+                    <a href="{{ route('guru.jadwal.index') }}"
                        style="display:block; background:#dbeafe; padding:24px; border-radius:10px; text-decoration:none;">
                         <h4 style="font-weight:bold; color:#1e40af;">
                             Jadwal Mengajar
