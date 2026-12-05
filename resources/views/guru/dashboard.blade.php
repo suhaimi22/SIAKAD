@@ -52,7 +52,7 @@
                     </a>
 
                     <!-- Absensi -->
-                    <a href="#"
+                    <a href="{{ route('guru.absensi.index') }}"
                        style="display:block; background:#dcfce7; padding:24px; border-radius:10px; text-decoration:none;">
                         <h4 style="font-weight:bold; color:#166534;">
                             Absensi
