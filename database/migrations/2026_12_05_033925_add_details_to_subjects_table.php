@@ -6,23 +6,24 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::table('subjects', function (Blueprint $table) {
-            //
+            $table->string('code')->nullable()->unique();
+            $table->string('name');
+            $table->text('description')->nullable();
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::table('subjects', function (Blueprint $table) {
-            //
+            $table->dropUnique(['code']);
+            $table->dropColumn([
+                'code',
+                'name',
+                'description',
+            ]);
         });
     }
 };
