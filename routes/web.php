@@ -9,6 +9,8 @@ use App\Http\Controllers\ScheduleController;
 use App\Http\Controllers\SchoolClassController;
 use App\Http\Controllers\Guru\GuruJadwalController;
 use App\Http\Controllers\Guru\GuruKelasController;
+use App\Http\Controllers\Guru\GuruAbsensiController;
+use Illuminate\Support\Facades\Auth;
 
 Route::get('/', function () {
     return redirect()->route('login');
@@ -18,7 +20,7 @@ Route::middleware('auth')->group(function () {
 
     // Redirect dashboard berdasarkan role
     Route::get('/dashboard', function () {
-        $role = auth()->user()->role;
+        $role = Auth::user()->role;
 
         if ($role === 'admin') {
             return redirect()->route('admin.dashboard');
@@ -73,6 +75,16 @@ Route::middleware('auth')->group(function () {
 
         Route::get('/kelas/{id}', [GuruKelasController::class, 'show'])
             ->name('kelas.show');
+        
+        // Absensi Guru
+        Route::get('/absensi', [GuruAbsensiController::class, 'index'])
+            ->name('absensi.index');
+
+        Route::get('/absensi/{scheduleId}', [GuruAbsensiController::class, 'create'])
+            ->name('absensi.create');
+
+        Route::post('/absensi/{scheduleId}', [GuruAbsensiController::class, 'store'])
+            ->name('absensi.store');
     });
 
     // Profil pengguna

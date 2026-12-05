@@ -4,13 +4,14 @@ namespace App\Http\Controllers\Guru;
 
 use App\Http\Controllers\Controller;
 use App\Models\SchoolClass;
+use Illuminate\Support\Facades\Auth;
 
 class GuruKelasController extends Controller
 {
     // Menampilkan kelas yang diajar oleh Guru Mapel
     public function index()
     {
-        $teacher = auth()->user()->teacher;
+        $teacher = Auth::user()?->teacher;
 
         if (!$teacher) {
             return view('guru.kelas.index', [
@@ -36,7 +37,7 @@ class GuruKelasController extends Controller
     // Menampilkan siswa dalam kelas yang diajar guru
     public function show($id)
     {
-        $teacher = auth()->user()->teacher;
+        $teacher = Auth::user()?->teacher;
 
         if (!$teacher) {
             abort(403, 'Data guru tidak ditemukan.');
