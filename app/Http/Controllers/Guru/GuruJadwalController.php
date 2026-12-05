@@ -23,12 +23,9 @@ class GuruJadwalController extends Controller
         // Mengambil jadwal khusus milik guru tersebut
         $schedules = $teacher->schedules()
             ->with(['schoolClass', 'subject'])
-            ->get()
-            ->sortBy([
-                ['day', 'asc'],
-                ['start_time', 'asc'],
-            ])
-            ->values();
+            ->orderByRaw("FIELD(day, 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu')")
+            ->orderBy('start_time', 'asc')
+            ->get();
 
         return view('guru.jadwal.index', compact(
             'schedules',
