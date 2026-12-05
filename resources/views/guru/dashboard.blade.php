@@ -18,7 +18,7 @@
                     Anda masuk sebagai Guru.
                 </p>
 
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mt-8">
 
                     <!-- Jadwal Mengajar -->
                     <a href="{{ route('guru.jadwal.index') }}"
@@ -31,6 +31,23 @@
                         </p>
                         <p style="color:#1d4ed8; font-weight:bold; margin-top:16px;">
                             Lihat Jadwal 
+                        </p>
+                    </a>
+
+                    <!-- Kelas dan Data Siswa -->
+                    <a href="{{ route('guru.kelas.index') }}"
+                        style="display:block; background:#e0e7ff; padding:24px; border-radius:10px; text-decoration:none;">
+
+                        <h4 style="font-weight:bold; color:#3730a3;">
+                            Kelas dan Data Siswa
+                        </h4>
+
+                        <p style="color:#4b5563; margin-top:8px;">
+                            Lihat kelas yang diajar dan daftar siswanya.
+                        </p>
+
+                        <p style="color:#4338ca; font-weight:bold; margin-top:16px;">
+                            Lihat Kelas
                         </p>
                     </a>
 
