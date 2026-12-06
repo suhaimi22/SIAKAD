@@ -102,7 +102,10 @@
                                     </p>
 
                                     <a href="{{ route('guru.kelas.show', $class->id) }}"
-                                       class="block text-center mt-4 px-4 py-2 bg-blue-900 text-white rounded-lg hover:bg-blue-800 text-sm font-medium">
+                                        style="display:block; width:100%; background-color:#263b60; color:white;
+                                            padding:12px; margin-top:16px; border-radius:8px;
+                                            text-align:center; font-size:14px; font-weight:600;
+                                            text-decoration:none;">
                                         Lihat Daftar Siswa
                                     </a>
                                 </div>
