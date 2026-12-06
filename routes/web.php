@@ -93,6 +93,9 @@ Route::middleware('auth')->group(function () {
 
         Route::post('/absensi/{scheduleId}', [GuruAbsensiController::class, 'store'])
             ->name('absensi.store');
+
+        Route::post('/kelas/{id}/siswa', [GuruKelasController::class, 'storeStudent'])
+            ->name('kelas.student.store');
     });
 
     // Profil pengguna
