@@ -91,27 +91,16 @@
             </div>
 
             {{-- Panel kanan: form login --}}
-            <div class="p-8 sm:p-10" x-data="{ role: 'admin', show: false }">
+            <div class="p-8 sm:p-10" x-data="{ show: false }">
 
                 <h2 class="text-2xl font-bold text-slate-900">Masuk Akun</h2>
-                <p class="text-sm text-slate-500 mt-1">Silakan pilih peran untuk melanjutkan</p>
+                <p class="text-sm text-slate-500 mt-1">Silakan masukkan email dan password untuk melanjutkan</p>
 
                 <!-- Session Status -->
                 <x-auth-session-status class="mt-4" :status="session('status')" />
 
-                {{-- Tab peran (tampilan saja, tidak mengubah proses login) --}}
-                <div class="mt-6 grid grid-cols-2 gap-1 p-1 rounded-lg bg-slate-100">
-                    <button type="button" @click="role = 'admin'"
-                        :class="role === 'admin' ? 'bg-slate-900 text-white shadow' : 'text-slate-500 hover:text-slate-800'"
-                        class="py-2 rounded-md text-sm font-semibold transition">Admin</button>
-                    <button type="button" @click="role = 'guru'"
-                        :class="role === 'guru' ? 'bg-slate-900 text-white shadow' : 'text-slate-500 hover:text-slate-800'"
-                        class="py-2 rounded-md text-sm font-semibold transition">Guru</button>
-                </div>
-
                 <form method="POST" action="{{ route('login') }}" class="mt-6">
                     @csrf
-                    <input type="hidden" name="role" :value="role">
 
                     <!-- Email Address -->
                     <div>
