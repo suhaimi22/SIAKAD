@@ -23,20 +23,23 @@
                     <!-- Jadwal Mengajar -->
                     <a href="{{ route('guru.jadwal.index') }}"
                        style="display:block; background:#dbeafe; padding:24px; border-radius:10px; text-decoration:none;">
+
                         <h4 style="font-weight:bold; color:#1e40af;">
                             Jadwal Mengajar
                         </h4>
+
                         <p style="color:#4b5563; margin-top:8px;">
                             Lihat jadwal pelajaran.
                         </p>
+
                         <p style="color:#1d4ed8; font-weight:bold; margin-top:16px;">
-                            Lihat Jadwal 
+                            Lihat Jadwal
                         </p>
                     </a>
 
                     <!-- Kelas dan Data Siswa -->
                     <a href="{{ route('guru.kelas.index') }}"
-                        style="display:block; background:#e0e7ff; padding:24px; border-radius:10px; text-decoration:none;">
+                       style="display:block; background:#e0e7ff; padding:24px; border-radius:10px; text-decoration:none;">
 
                         <h4 style="font-weight:bold; color:#3730a3;">
                             Kelas dan Data Siswa
@@ -54,28 +57,34 @@
                     <!-- Absensi -->
                     <a href="{{ route('guru.absensi.index') }}"
                        style="display:block; background:#dcfce7; padding:24px; border-radius:10px; text-decoration:none;">
+
                         <h4 style="font-weight:bold; color:#166534;">
                             Absensi
                         </h4>
+
                         <p style="color:#4b5563; margin-top:8px;">
                             Kelola absensi siswa.
                         </p>
+
                         <p style="color:#15803d; font-weight:bold; margin-top:16px;">
-                            Kelola Absensi 
+                            Kelola Absensi
                         </p>
                     </a>
 
                     <!-- Nilai Siswa -->
-                    <a href="#"
+                    <a href="{{ route('guru.grades.index') }}"
                        style="display:block; background:#fef3c7; padding:24px; border-radius:10px; text-decoration:none;">
+
                         <h4 style="font-weight:bold; color:#92400e;">
                             Nilai Siswa
                         </h4>
+
                         <p style="color:#4b5563; margin-top:8px;">
                             Kelola nilai siswa.
                         </p>
+
                         <p style="color:#b45309; font-weight:bold; margin-top:16px;">
-                            Kelola Nilai 
+                            Kelola Nilai
                         </p>
                     </a>
 

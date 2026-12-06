@@ -1,16 +1,20 @@
+
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Auth;
+
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Admin\GuruController;
 use App\Http\Controllers\Admin\StudentController;
 use App\Http\Controllers\SubjectController;
 use App\Http\Controllers\ScheduleController;
 use App\Http\Controllers\SchoolClassController;
+use App\Http\Controllers\GradeController;
+
 use App\Http\Controllers\Guru\GuruJadwalController;
 use App\Http\Controllers\Guru\GuruKelasController;
 use App\Http\Controllers\Guru\GuruAbsensiController;
-use Illuminate\Support\Facades\Auth;
 
 Route::get('/', function () {
     return redirect()->route('login');
@@ -33,7 +37,9 @@ Route::middleware('auth')->group(function () {
         abort(403, 'Role tidak dikenali.');
     })->name('dashboard');
 
-    // Fitur khusus Admin
+    // ==========================================
+    // FITUR KHUSUS ADMIN
+    // ==========================================
     Route::middleware('role:admin')
         ->prefix('admin')
         ->name('admin.')
@@ -48,7 +54,7 @@ Route::middleware('auth')->group(function () {
             Route::resource('guru', GuruController::class)
                 ->only(['index', 'create', 'store', 'edit', 'update', 'destroy']);
 
-            // Manajemen Murid
+            // Manajemen Siswa
             Route::resource('students', StudentController::class);
 
             // Manajemen Kelas
@@ -61,53 +67,83 @@ Route::middleware('auth')->group(function () {
             Route::resource('schedules', ScheduleController::class);
         });
 
-    // Fitur khusus Guru
-    Route::middleware('role:guru')->prefix('guru')->name('guru.')->group(function () {
-        Route::get('/dashboard', fn()=>view('guru.dashboard'))->name('dashboard');
+    // ==========================================
+    // FITUR KHUSUS GURU
+    // ==========================================
+    Route::middleware('role:guru')
+        ->prefix('guru')
+        ->name('guru.')
+        ->group(function () {
 
-        // Jadwal Mengajar Guru
-        Route::get('/jadwal-mengajar', [GuruJadwalController::class, 'index'])
-            ->name('jadwal.index');
+            // Dashboard Guru
+            Route::get('/dashboard', function () {
+                return view('guru.dashboard');
+            })->name('dashboard');
 
-        // Kelas dan Data Siswa Guru Mapel
-        Route::get('/kelas', [GuruKelasController::class, 'index'])
-            ->name('kelas.index');
+            // Jadwal Mengajar Guru
+            Route::get('/jadwal-mengajar', [GuruJadwalController::class, 'index'])
+                ->name('jadwal.index');
 
-        Route::get('/kelas/{id}', [GuruKelasController::class, 'show'])
-            ->name('kelas.show');
-        
-        // Download template Excel siswa.
-        Route::get('/kelas/{id}/siswa/template', [GuruKelasController::class, 'downloadTemplate'])
-            ->name('kelas.template');
+            // Kelas dan Data Siswa Guru Mapel
+            Route::get('/kelas', [GuruKelasController::class, 'index'])
+                ->name('kelas.index');
 
-        // Import data siswa dari Excel.
-        Route::post('/kelas/{id}/siswa/import', [GuruKelasController::class, 'importStudents'])
-            ->name('kelas.import');
-        
-        // Absensi Guru
-        Route::get('/absensi', [GuruAbsensiController::class, 'index'])
-            ->name('absensi.index');
+            Route::get('/kelas/{id}', [GuruKelasController::class, 'show'])
+                ->name('kelas.show');
 
-        Route::get('/absensi/{scheduleId}', [GuruAbsensiController::class, 'create'])
-            ->name('absensi.create');
+            // Download template Excel siswa
+            Route::get('/kelas/{id}/siswa/template', [GuruKelasController::class, 'downloadTemplate'])
+                ->name('kelas.template');
 
-        Route::post('/absensi/{scheduleId}', [GuruAbsensiController::class, 'store'])
-            ->name('absensi.store');
+            // Import data siswa dari Excel
+            Route::post('/kelas/{id}/siswa/import', [GuruKelasController::class, 'importStudents'])
+                ->name('kelas.import');
 
-        Route::post('/kelas/{id}/siswa', [GuruKelasController::class, 'storeStudent'])
-            ->name('kelas.student.store');
-        
-        Route::get('/kelas/{id}/siswa/{student}/edit', [GuruKelasController::class, 'editStudent'])
-            ->name('kelas.student.edit');
+            // Absensi Guru
+            Route::get('/absensi', [GuruAbsensiController::class, 'index'])
+                ->name('absensi.index');
 
-        Route::put('/kelas/{id}/siswa/{student}', [GuruKelasController::class, 'updateStudent'])
-            ->name('kelas.student.update');
+            Route::get('/absensi/{scheduleId}', [GuruAbsensiController::class, 'create'])
+                ->name('absensi.create');
 
-        Route::delete('/kelas/{id}/siswa/{student}', [GuruKelasController::class, 'destroyStudent'])
-            ->name('kelas.student.destroy');
-    });
+            Route::post('/absensi/{scheduleId}', [GuruAbsensiController::class, 'store'])
+                ->name('absensi.store');
 
-    // Profil pengguna
+            // Tambah siswa ke kelas
+            Route::post('/kelas/{id}/siswa', [GuruKelasController::class, 'storeStudent'])
+                ->name('kelas.student.store');
+
+            // Edit data siswa
+            Route::get('/kelas/{id}/siswa/{student}/edit', [GuruKelasController::class, 'editStudent'])
+                ->name('kelas.student.edit');
+
+            Route::put('/kelas/{id}/siswa/{student}', [GuruKelasController::class, 'updateStudent'])
+                ->name('kelas.student.update');
+
+            // Hapus data siswa
+            Route::delete('/kelas/{id}/siswa/{student}', [GuruKelasController::class, 'destroyStudent'])
+                ->name('kelas.student.destroy');
+
+            // ======================================
+            // NILAI SISWA
+            // ======================================
+
+            // Menampilkan daftar nilai
+            Route::get('/nilai', [GradeController::class, 'index'])
+                ->name('grades.index');
+
+            // Menampilkan formulir tambah nilai
+            Route::get('/nilai/tambah', [GradeController::class, 'create'])
+                ->name('grades.create');
+
+            // Menyimpan nilai siswa
+            Route::post('/nilai', [GradeController::class, 'store'])
+                ->name('grades.store');
+        });
+
+    // ==========================================
+    // PROFIL PENGGUNA
+    // ==========================================
     Route::get('/profile', [ProfileController::class, 'edit'])
         ->name('profile.edit');
 

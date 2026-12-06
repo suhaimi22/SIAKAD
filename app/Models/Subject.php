@@ -17,4 +17,9 @@ class Subject extends Model
     {
         return $this->hasMany(Schedule::class, 'subject_id');
     }
+
+    public function grades(): HasMany
+    {
+        return $this->hasMany(Grade::class);
+    }
 }

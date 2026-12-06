@@ -23,4 +23,9 @@ class Teacher extends Model
     {
         return $this->hasMany(Schedule::class, 'teacher_id');
     }
+
+    public function grades(): HasMany
+    {
+        return $this->hasMany(Grade::class);
+    }
 }
