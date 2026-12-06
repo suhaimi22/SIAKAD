@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 use Maatwebsite\Excel\Facades\Excel;
+use App\Models\Student;
 
 class GuruKelasController extends Controller
 {
@@ -138,5 +139,46 @@ class GuruKelasController extends Controller
                     'file' => 'Terjadi kesalahan saat membaca file. Periksa kembali format dan isi Excel.',
                 ]);
         }
+    }
+
+    public function storeStudent(Request $request, $id)
+    {
+        $teacher = Auth::user()?->teacher;
+
+        if (!$teacher) {
+            abort(403, 'Data guru tidak ditemukan.');
+        }
+
+        $schoolClass = SchoolClass::whereHas('schedules', function ($query) use ($teacher) {
+            $query->where('teacher_id', $teacher->id);
+        })->findOrFail($id);
+
+        $validated = $request->validate([
+            'nis' => ['required', 'string', 'max:50', 'unique:students,nis'],
+            'name' => ['required', 'string', 'max:255'],
+            'gender' => ['required', 'in:L,P'],
+            'birth_date' => ['nullable', 'date'],
+            'address' => ['nullable', 'string', 'max:1000'],
+        ], [
+            'nis.required' => 'NIS wajib diisi.',
+            'nis.unique' => 'NIS tersebut sudah terdaftar.',
+            'name.required' => 'Nama siswa wajib diisi.',
+            'gender.required' => 'Jenis kelamin wajib dipilih.',
+            'gender.in' => 'Jenis kelamin harus L atau P.',
+            'birth_date.date' => 'Tanggal lahir tidak valid.',
+        ]);
+
+        Student::create([
+            'nis' => $validated['nis'],
+            'name' => $validated['name'],
+            'gender' => $validated['gender'],
+            'birth_date' => $validated['birth_date'] ?? null,
+            'address' => $validated['address'] ?? null,
+            'class_id' => $schoolClass->id,
+        ]);
+
+        return redirect()
+            ->route('guru.kelas.show', $schoolClass->id)
+            ->with('success', 'Data siswa berhasil ditambahkan.');
     }
 }
