@@ -76,6 +76,14 @@ Route::middleware('auth')->group(function () {
         Route::get('/kelas/{id}', [GuruKelasController::class, 'show'])
             ->name('kelas.show');
         
+        // Download template Excel siswa.
+        Route::get('/kelas/{id}/siswa/template', [GuruKelasController::class, 'downloadTemplate'])
+            ->name('kelas.template');
+
+        // Import data siswa dari Excel.
+        Route::post('/kelas/{id}/siswa/import', [GuruKelasController::class, 'importStudents'])
+            ->name('kelas.import');
+        
         // Absensi Guru
         Route::get('/absensi', [GuruAbsensiController::class, 'index'])
             ->name('absensi.index');
