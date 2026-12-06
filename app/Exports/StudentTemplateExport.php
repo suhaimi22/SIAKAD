@@ -52,6 +52,16 @@ class StudentTemplateExport implements FromArray, WithHeadings, WithStyles
         $sheet->getColumnDimension('D')->setWidth(20);
         $sheet->getColumnDimension('E')->setWidth(35);
 
+        $sheet->getStyle('A2:A1000')
+            ->getNumberFormat()
+            ->setFormatCode('@'); 
+
+        // Menjaga NIS tetap terbaca sebagai teks agar angka nol di depan tidak hilang.
+        $sheet->getStyle('A2:A1000')->getNumberFormat()->setFormatCode('@');
+
+        // Mengatur format tanggal.
+        $sheet->getStyle('D2:D1000')->getNumberFormat()->setFormatCode('yyyy-mm-dd');
+
         return [];
     }
 }
