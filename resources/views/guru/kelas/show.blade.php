@@ -278,43 +278,77 @@
 
                 @else
 
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-sm text-left text-gray-600">
+                    <div style="width:100%; overflow-x:auto; border:1px solid #e5e7eb; border-radius:10px;">
+                        <table style="width:100%; min-width:850px; border-collapse:collapse; table-layout:fixed; font-size:13px; color:#475569;">
 
-                            <thead class="text-xs text-gray-700 uppercase bg-gray-100">
-                                <tr>
-                                    <th class="px-4 py-3">No.</th>
-                                    <th class="px-4 py-3">NIS</th>
-                                    <th class="px-4 py-3">Nama Siswa</th>
-                                    <th class="px-4 py-3">Jenis Kelamin</th>
-                                    <th class="px-4 py-3">Tanggal Lahir</th>
+                            <colgroup>
+                                <col style="width:7%;">
+                                <col style="width:17%;">
+                                <col style="width:25%;">
+                                <col style="width:17%;">
+                                <col style="width:17%;">
+                                <col style="width:17%;">
+                            </colgroup>
+
+                            <thead>
+                                <tr style="background:#f1f5f9; color:#334155;">
+                                    <th style="padding:15px 12px; text-align:center; font-size:12px; font-weight:700;">NO.</th>
+                                    <th style="padding:15px 12px; text-align:left; font-size:12px; font-weight:700;">NIS</th>
+                                    <th style="padding:15px 12px; text-align:left; font-size:12px; font-weight:700;">NAMA SISWA</th>
+                                    <th style="padding:15px 12px; text-align:center; font-size:12px; font-weight:700;">JENIS KELAMIN</th>
+                                    <th style="padding:15px 12px; text-align:center; font-size:12px; font-weight:700;">TANGGAL LAHIR</th>
+                                    <th style="padding:15px 12px; text-align:center; font-size:12px; font-weight:700;">AKSI</th>
                                 </tr>
                             </thead>
 
                             <tbody>
                                 @foreach ($students as $student)
-                                    <tr class="border-b hover:bg-gray-50">
+                                    <tr style="border-top:1px solid #e5e7eb; background:white;">
 
-                                        <td class="px-4 py-3">
+                                        <td style="padding:14px 12px; text-align:center;">
                                             {{ $loop->iteration }}
                                         </td>
 
-                                        <td class="px-4 py-3">
+                                        <td style="padding:14px 12px; white-space:nowrap;">
                                             {{ $student->nis }}
                                         </td>
 
-                                        <td class="px-4 py-3 font-medium text-gray-800">
+                                        <td style="padding:14px 12px; color:#1e293b; font-weight:600; overflow-wrap:anywhere;">
                                             {{ $student->name }}
                                         </td>
 
-                                        <td class="px-4 py-3">
+                                        <td style="padding:14px 12px; text-align:center;">
                                             {{ $student->gender === 'L' ? 'Laki-laki' : 'Perempuan' }}
                                         </td>
 
-                                        <td class="px-4 py-3 whitespace-nowrap">
+                                        <td style="padding:14px 12px; text-align:center; white-space:nowrap;">
                                             {{ $student->birth_date
                                                 ? \Carbon\Carbon::parse($student->birth_date)->format('d-m-Y')
                                                 : '-' }}
+                                        </td>
+
+                                        <td style="padding:14px 10px;">
+                                            <div style="display:flex; justify-content:center; align-items:center; gap:7px;">
+
+                                                <a href="{{ route('guru.kelas.student.edit', [$schoolClass->id, $student->id]) }}"
+                                                style="display:inline-block; background:#2563eb; color:white; padding:8px 13px; border-radius:6px; text-decoration:none; font-size:12px; font-weight:600;">
+                                                    Edit
+                                                </a>
+
+                                                <form action="{{ route('guru.kelas.student.destroy', [$schoolClass->id, $student->id]) }}"
+                                                    method="POST"
+                                                    style="margin:0;"
+                                                    onsubmit="return confirm('Apakah Anda yakin ingin menghapus data siswa ini?');">
+                                                    @csrf
+                                                    @method('DELETE')
+
+                                                    <button type="submit"
+                                                            style="background:#dc2626; color:white; padding:8px 12px; border:0; border-radius:6px; font-size:12px; font-weight:600; cursor:pointer;">
+                                                        Hapus
+                                                    </button>
+                                                </form>
+
+                                            </div>
                                         </td>
 
                                     </tr>
