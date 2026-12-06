@@ -96,6 +96,15 @@ Route::middleware('auth')->group(function () {
 
         Route::post('/kelas/{id}/siswa', [GuruKelasController::class, 'storeStudent'])
             ->name('kelas.student.store');
+        
+        Route::get('/kelas/{id}/siswa/{student}/edit', [GuruKelasController::class, 'editStudent'])
+            ->name('kelas.student.edit');
+
+        Route::put('/kelas/{id}/siswa/{student}', [GuruKelasController::class, 'updateStudent'])
+            ->name('kelas.student.update');
+
+        Route::delete('/kelas/{id}/siswa/{student}', [GuruKelasController::class, 'destroyStudent'])
+            ->name('kelas.student.destroy');
     });
 
     // Profil pengguna
