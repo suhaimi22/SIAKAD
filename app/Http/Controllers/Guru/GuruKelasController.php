@@ -4,7 +4,12 @@ namespace App\Http\Controllers\Guru;
 
 use App\Http\Controllers\Controller;
 use App\Models\SchoolClass;
+use App\Exports\StudentTemplateExport;
+use App\Imports\StudentImport;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
+use Maatwebsite\Excel\Facades\Excel;
 
 class GuruKelasController extends Controller
 {
@@ -24,9 +29,9 @@ class GuruKelasController extends Controller
         $classes = SchoolClass::whereHas('schedules', function ($query) use ($teacher) {
             $query->where('teacher_id', $teacher->id);
         })
-        ->withCount('students')
-        ->orderBy('class_name')
-        ->get();
+            ->withCount('students')
+            ->orderBy('class_name')
+            ->get();
 
         return view('guru.kelas.index', compact(
             'teacher',
@@ -47,8 +52,8 @@ class GuruKelasController extends Controller
         $schoolClass = SchoolClass::whereHas('schedules', function ($query) use ($teacher) {
             $query->where('teacher_id', $teacher->id);
         })
-        ->with('students')
-        ->findOrFail($id);
+            ->with('students')
+            ->findOrFail($id);
 
         $students = $schoolClass->students()
             ->orderBy('name')
@@ -58,5 +63,80 @@ class GuruKelasController extends Controller
             'schoolClass',
             'students'
         ));
+    }
+
+    // Mengunduh template Excel data siswa
+    public function downloadTemplate($id)
+    {
+        $teacher = Auth::user()?->teacher;
+
+        if (!$teacher) {
+            abort(403, 'Data guru tidak ditemukan.');
+        }
+
+        // Memastikan guru hanya mengakses kelas yang dia ajar
+        $schoolClass = SchoolClass::whereHas('schedules', function ($query) use ($teacher) {
+            $query->where('teacher_id', $teacher->id);
+        })->findOrFail($id);
+
+        return Excel::download(
+            new StudentTemplateExport(),
+            'template_siswa_' . $schoolClass->class_name . '.xlsx'
+        );
+    }
+
+    // Mengimpor data siswa dari file Excel
+    public function importStudents(Request $request, $id)
+    {
+        $teacher = Auth::user()?->teacher;
+
+        if (!$teacher) {
+            abort(403, 'Data guru tidak ditemukan.');
+        }
+
+        // Memastikan guru hanya mengimpor ke kelas yang dia ajar
+        $schoolClass = SchoolClass::whereHas('schedules', function ($query) use ($teacher) {
+            $query->where('teacher_id', $teacher->id);
+        })->findOrFail($id);
+
+        // Memeriksa file yang diunggah
+        $request->validate([
+            'file' => [
+                'required',
+                'file',
+                'mimes:xlsx,xls,csv',
+                'max:5120',
+            ],
+        ], [
+            'file.required' => 'Silakan pilih file Excel terlebih dahulu.',
+            'file.mimes' => 'File harus berformat XLSX, XLS, atau CSV.',
+            'file.max' => 'Ukuran file maksimal 5 MB.',
+        ]);
+
+        try {
+            Excel::import(
+                new StudentImport($schoolClass->id),
+                $request->file('file')
+            );
+
+            return redirect()
+                ->route('guru.kelas.show', $schoolClass->id)
+                ->with('success', 'Data siswa berhasil diimpor.');
+
+        } catch (ValidationException $e) {
+            return redirect()
+                ->back()
+                ->withErrors($e->errors())
+                ->withInput();
+
+        } catch (\Throwable $e) {
+            report($e);
+
+            return redirect()
+                ->back()
+                ->withErrors([
+                    'file' => 'Terjadi kesalahan saat membaca file. Periksa kembali format dan isi Excel.',
+                ]);
+        }
     }
 }
