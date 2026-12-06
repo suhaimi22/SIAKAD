@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Models\Student;
+use Illuminate\Validation\Rule;
 
 class GuruKelasController extends Controller
 {
@@ -180,5 +181,89 @@ class GuruKelasController extends Controller
         return redirect()
             ->route('guru.kelas.show', $schoolClass->id)
             ->with('success', 'Data siswa berhasil ditambahkan.');
+    }
+    
+    public function editStudent($id, $studentId)
+    {
+        $teacher = Auth::user()?->teacher;
+
+        if (!$teacher) {
+            abort(403, 'Data guru tidak ditemukan.');
+        }
+
+        $schoolClass = SchoolClass::whereHas('schedules', function ($query) use ($teacher) {
+            $query->where('teacher_id', $teacher->id);
+        })->findOrFail($id);
+
+        $student = Student::where('class_id', $schoolClass->id)
+            ->findOrFail($studentId);
+
+        return view('guru.kelas.edit-siswa', compact('schoolClass', 'student'));
+    }
+
+
+    public function updateStudent(Request $request, $id, $studentId)
+    {
+        $teacher = Auth::user()?->teacher;
+
+        if (!$teacher) {
+            abort(403, 'Data guru tidak ditemukan.');
+        }
+
+        $schoolClass = SchoolClass::whereHas('schedules', function ($query) use ($teacher) {
+            $query->where('teacher_id', $teacher->id);
+        })->findOrFail($id);
+
+        $student = Student::where('class_id', $schoolClass->id)
+            ->findOrFail($studentId);
+
+        $validated = $request->validate([
+            'nis' => [
+                'required',
+                'string',
+                'max:50',
+                Rule::unique('students', 'nis')->ignore($student->id),
+            ],
+            'name' => ['required', 'string', 'max:255'],
+            'gender' => ['required', 'in:L,P'],
+            'birth_date' => ['nullable', 'date'],
+            'address' => ['nullable', 'string', 'max:1000'],
+        ], [
+            'nis.required' => 'NIS wajib diisi.',
+            'nis.unique' => 'NIS tersebut sudah digunakan siswa lain.',
+            'name.required' => 'Nama siswa wajib diisi.',
+            'gender.required' => 'Jenis kelamin wajib dipilih.',
+            'gender.in' => 'Jenis kelamin harus L atau P.',
+            'birth_date.date' => 'Tanggal lahir tidak valid.',
+        ]);
+
+        $student->update($validated);
+
+        return redirect()
+            ->route('guru.kelas.show', $schoolClass->id)
+            ->with('success', 'Data siswa berhasil diperbarui.');
+    }
+
+
+    public function destroyStudent($id, $studentId)
+    {
+        $teacher = Auth::user()?->teacher;
+
+        if (!$teacher) {
+            abort(403, 'Data guru tidak ditemukan.');
+        }
+
+        $schoolClass = SchoolClass::whereHas('schedules', function ($query) use ($teacher) {
+            $query->where('teacher_id', $teacher->id);
+        })->findOrFail($id);
+
+        $student = Student::where('class_id', $schoolClass->id)
+            ->findOrFail($studentId);
+
+        $student->delete();
+
+        return redirect()
+            ->route('guru.kelas.show', $schoolClass->id)
+            ->with('success', 'Data siswa berhasil dihapus.');
     }
 }
