@@ -63,9 +63,9 @@
                         </p>
                     </div>
 
-                    <a href="{{ route('guru.absensi.create', $schedule->id) }}"
-                       class="block text-center bg-blue-900 hover:bg-blue-800 text-white font-semibold py-3 rounded-lg transition">
-                        Isi Absensi
+                    <a href="{{ route('guru.absensi.keterangan', $schedule->id) }}"
+                        style="display:inline-block; background:#263b60; color:white; padding:9px 15px; border-radius:7px; text-decoration:none; font-size:13px; font-weight:600;">
+                        Riwayat Absensi
                     </a>
 
                 </div>
