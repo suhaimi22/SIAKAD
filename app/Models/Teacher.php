@@ -28,4 +28,14 @@ class Teacher extends Model
     {
         return $this->hasMany(Grade::class);
     }
+
+    public function gradeComponents(): HasMany
+    {
+        return $this->hasMany(GradeComponent::class, 'teacher_id');
+    }
+
+    public function gradeFinalizations(): HasMany
+    {
+        return $this->hasMany(GradeFinalization::class, 'teacher_id');
+    }
 }
