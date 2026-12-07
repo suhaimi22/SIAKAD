@@ -24,4 +24,14 @@ class SchoolClass extends Model
     {
         return $this->hasMany(Schedule::class, 'class_id');
     }
+    
+    public function gradeComponents(): HasMany
+    {
+        return $this->hasMany(GradeComponent::class, 'class_id');
+    }
+
+    public function gradeFinalizations(): HasMany
+    {
+        return $this->hasMany(GradeFinalization::class, 'class_id');
+    }
 }
