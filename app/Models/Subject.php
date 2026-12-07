@@ -22,4 +22,14 @@ class Subject extends Model
     {
         return $this->hasMany(Grade::class);
     }
+
+    public function gradeComponents(): HasMany
+    {
+        return $this->hasMany(GradeComponent::class, 'subject_id');
+    }
+
+    public function gradeFinalizations(): HasMany
+    {
+        return $this->hasMany(GradeFinalization::class, 'subject_id');
+    }
 }
