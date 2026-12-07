@@ -29,32 +29,65 @@
                     </div>
                 @endif
 
-                <form action="{{ route('guru.grades.store') }}" method="POST">
+                <form action="{{ route('guru.grades.store') }}" method="POST" id="gradeForm">
                     @csrf
 
-                    <!-- Nama Siswa -->
-                    <div class="mb-4">
+                    <!-- Nama Siswa / NIS -->
+                    <div class="mb-4 relative">
+
                         <label class="block font-semibold text-gray-700 mb-2">
-                            Nama Siswa
+                            Nama Siswa / NIS
                         </label>
 
-                        <select name="student_id"
-                                class="w-full border-gray-300 rounded-lg shadow-sm"
-                                required>
-                            <option value="">-- Pilih Siswa --</option>
+                        <input type="hidden"
+                               name="student_id"
+                               id="student_id"
+                               value="{{ old('student_id') }}">
+
+                        <input type="text"
+                               id="student_search"
+                               autocomplete="off"
+                               class="w-full border-gray-300 rounded-lg shadow-sm"
+                               placeholder="Ketik nama atau NIS siswa..."
+                               value="{{ old('student_id') ? optional($students->firstWhere('id', old('student_id')))->name : '' }}"
+                               required>
+
+                        <div id="student_results"
+                             class="hidden absolute z-50 w-full bg-white border border-gray-300 rounded-lg shadow-lg mt-1 max-h-60 overflow-y-auto">
 
                             @foreach ($students as $student)
-                                <option value="{{ $student->id }}"
-                                    {{ old('student_id') == $student->id ? 'selected' : '' }}>
-                                    {{ $student->name }}
-                                    ({{ $student->schoolClass->class_name ?? 'Tanpa Kelas' }})
-                                </option>
+
+                                <button type="button"
+                                        class="student-option w-full text-left px-4 py-3 hover:bg-blue-50 border-b"
+                                        data-id="{{ $student->id }}"
+                                        data-name="{{ $student->name }}"
+                                        data-nis="{{ $student->nis }}">
+
+                                    <span class="font-semibold text-gray-800">
+                                        {{ $student->name }}
+                                    </span>
+
+                                    <span class="text-sm text-gray-500 block">
+                                        NIS: {{ $student->nis }}
+                                        | Kelas:
+                                        {{ $student->schoolClass->class_name ?? 'Tanpa Kelas' }}
+                                    </span>
+
+                                </button>
+
                             @endforeach
-                        </select>
+
+                        </div>
+
+                        <p id="student_message" class="text-sm text-gray-500 mt-2">
+                            Ketik nama atau NIS, kemudian pilih siswa dari hasil pencarian.
+                        </p>
+
                     </div>
 
                     <!-- Mata Pelajaran -->
                     <div class="mb-4">
+
                         <label class="block font-semibold text-gray-700 mb-2">
                             Mata Pelajaran
                         </label>
@@ -62,6 +95,7 @@
                         <select name="subject_id"
                                 class="w-full border-gray-300 rounded-lg shadow-sm"
                                 required>
+
                             <option value="">-- Pilih Mata Pelajaran --</option>
 
                             @foreach ($subjects as $subject)
@@ -70,11 +104,14 @@
                                     {{ $subject->name }}
                                 </option>
                             @endforeach
+
                         </select>
+
                     </div>
 
                     <!-- Nilai -->
                     <div class="mb-4">
+
                         <label class="block font-semibold text-gray-700 mb-2">
                             Nilai Siswa
                         </label>
@@ -88,10 +125,12 @@
                                class="w-full border-gray-300 rounded-lg shadow-sm"
                                placeholder="Masukkan nilai 0 - 100"
                                required>
+
                     </div>
 
                     <!-- Semester -->
                     <div class="mb-4">
+
                         <label class="block font-semibold text-gray-700 mb-2">
                             Semester
                         </label>
@@ -99,18 +138,26 @@
                         <select name="semester"
                                 class="w-full border-gray-300 rounded-lg shadow-sm"
                                 required>
+
                             <option value="">-- Pilih Semester --</option>
-                            <option value="Ganjil" {{ old('semester') == 'Ganjil' ? 'selected' : '' }}>
+
+                            <option value="Ganjil"
+                                {{ old('semester') == 'Ganjil' ? 'selected' : '' }}>
                                 Ganjil
                             </option>
-                            <option value="Genap" {{ old('semester') == 'Genap' ? 'selected' : '' }}>
+
+                            <option value="Genap"
+                                {{ old('semester') == 'Genap' ? 'selected' : '' }}>
                                 Genap
                             </option>
+
                         </select>
+
                     </div>
 
                     <!-- Tahun Ajaran -->
                     <div class="mb-4">
+
                         <label class="block font-semibold text-gray-700 mb-2">
                             Tahun Ajaran
                         </label>
@@ -121,10 +168,12 @@
                                class="w-full border-gray-300 rounded-lg shadow-sm"
                                placeholder="Contoh: 2026/2027"
                                required>
+
                     </div>
 
                     <!-- Keterangan -->
                     <div class="mb-6">
+
                         <label class="block font-semibold text-gray-700 mb-2">
                             Keterangan
                         </label>
@@ -133,6 +182,7 @@
                                   rows="4"
                                   class="w-full border-gray-300 rounded-lg shadow-sm"
                                   placeholder="Masukkan keterangan tambahan (opsional)">{{ old('description') }}</textarea>
+
                     </div>
 
                     <!-- Tombol -->
@@ -155,4 +205,116 @@
             </div>
         </div>
     </div>
+
+    <!-- JavaScript Pencarian Siswa -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+
+            const searchInput = document.getElementById('student_search');
+            const studentId = document.getElementById('student_id');
+            const results = document.getElementById('student_results');
+            const message = document.getElementById('student_message');
+            const options = document.querySelectorAll('.student-option');
+            const gradeForm = document.getElementById('gradeForm');
+
+            // Pencarian berdasarkan nama atau NIS
+            searchInput.addEventListener('input', function () {
+
+                const keyword = this.value.toLowerCase().trim();
+
+                // Hapus pilihan sebelumnya jika teks diubah
+                studentId.value = '';
+
+                if (keyword === '') {
+                    results.classList.add('hidden');
+                    message.textContent =
+                        'Ketik nama atau NIS, kemudian pilih siswa dari hasil pencarian.';
+                    return;
+                }
+
+                results.classList.remove('hidden');
+
+                let found = 0;
+
+                options.forEach(function (option) {
+
+                    const name = option.dataset.name.toLowerCase();
+                    const nis = option.dataset.nis.toLowerCase();
+
+                    if (name.includes(keyword) || nis.includes(keyword)) {
+
+                        option.classList.remove('hidden');
+                        found++;
+
+                    } else {
+
+                        option.classList.add('hidden');
+
+                    }
+
+                });
+
+                if (found === 0) {
+
+                    message.textContent = 'Siswa tidak ditemukan.';
+
+                } else {
+
+                    message.textContent = 'Silakan pilih siswa yang sesuai.';
+
+                }
+
+            });
+
+            // Memilih siswa dari hasil pencarian
+            options.forEach(function (option) {
+
+                option.addEventListener('click', function () {
+
+                    studentId.value = this.dataset.id;
+
+                    searchInput.value =
+                        this.dataset.name + ' - NIS: ' + this.dataset.nis;
+
+                    results.classList.add('hidden');
+
+                    message.textContent = 'Siswa berhasil dipilih.';
+
+                });
+
+            });
+
+            // Menutup hasil pencarian jika klik di luar
+            document.addEventListener('click', function (event) {
+
+                if (!searchInput.contains(event.target) &&
+                    !results.contains(event.target)) {
+
+                    results.classList.add('hidden');
+
+                }
+
+            });
+
+            // Pastikan guru memilih siswa dari hasil pencarian
+            gradeForm.addEventListener('submit', function (event) {
+
+                if (!studentId.value) {
+
+                    event.preventDefault();
+
+                    message.textContent =
+                        'Silakan pilih siswa dari hasil pencarian terlebih dahulu.';
+
+                    message.classList.add('text-red-600');
+
+                    searchInput.focus();
+
+                }
+
+            });
+
+        });
+    </script>
+
 </x-app-layout>
