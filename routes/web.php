@@ -140,17 +140,25 @@ Route::middleware('auth')->group(function () {
             // NILAI SISWA
             // ======================================
 
-            // Menampilkan daftar nilai
+            // Daftar kelompok penilaian
             Route::get('/nilai', [GradeController::class, 'index'])
                 ->name('grades.index');
 
-            // Menampilkan formulir tambah nilai
+            // Form tambah komponen penilaian
             Route::get('/nilai/tambah', [GradeController::class, 'create'])
                 ->name('grades.create');
 
-            // Menyimpan nilai siswa
+            // Simpan komponen penilaian
             Route::post('/nilai', [GradeController::class, 'store'])
                 ->name('grades.store');
+            
+            // Detail komponen dan daftar siswa
+            Route::get('/nilai/komponen/{componentId}', [GradeController::class, 'show'])
+                ->name('grades.show');
+
+            // Simpan nilai seluruh siswa
+            Route::put('/nilai/komponen/{componentId}', [GradeController::class, 'updateDetails'])
+                ->name('grades.details.update');
         });
 
     // ==========================================
