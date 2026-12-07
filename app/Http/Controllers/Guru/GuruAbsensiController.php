@@ -7,14 +7,13 @@ use App\Models\Attendance;
 use App\Models\Schedule;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
 
 class GuruAbsensiController extends Controller
 {
     /**
-     * Menampilkan daftar jadwal mengajar milik guru
-     * sebagai dasar untuk melakukan absensi.
+     * Menampilkan seluruh jadwal mengajar guru.
      */
     public function index()
     {
@@ -34,7 +33,136 @@ class GuruAbsensiController extends Controller
     }
 
     /**
-     * Menampilkan daftar siswa dari kelas pada jadwal terpilih.
+     * Menampilkan riwayat absensi berdasarkan jadwal.
+     */
+    public function keterangan($scheduleId)
+    {
+        $teacher = Auth::user()?->teacher;
+
+        abort_if(!$teacher, 403);
+
+        $schedule = Schedule::with(['schoolClass', 'subject'])
+            ->where('teacher_id', $teacher->id)
+            ->findOrFail($scheduleId);
+
+        $attendances = DB::table('attendances')
+            ->where('schedule_id', $schedule->id)
+            ->select('date')
+            ->selectRaw('COUNT(*) as total_siswa')
+            ->selectRaw("SUM(CASE WHEN status = 'Hadir' THEN 1 ELSE 0 END) as total_hadir")
+            ->selectRaw("SUM(CASE WHEN status = 'Izin' THEN 1 ELSE 0 END) as total_izin")
+            ->selectRaw("SUM(CASE WHEN status = 'Sakit' THEN 1 ELSE 0 END) as total_sakit")
+            ->selectRaw("SUM(CASE WHEN status = 'Alpa' THEN 1 ELSE 0 END) as total_alpa")
+            ->groupBy('date')
+            ->orderByDesc('date')
+            ->get();
+
+        return view('guru.absensi.keterangan', compact(
+            'schedule',
+            'attendances'
+        ));
+    }
+
+    /**
+     * Menampilkan detail absensi pada tanggal tertentu.
+     */
+    public function detail($scheduleId, $date)
+    {
+        $teacher = Auth::user()?->teacher;
+
+        abort_if(!$teacher, 403);
+
+        $schedule = Schedule::with(['schoolClass', 'subject'])
+            ->where('teacher_id', $teacher->id)
+            ->findOrFail($scheduleId);
+
+        abort_unless(
+            DB::table('attendances')
+                ->where('schedule_id', $schedule->id)
+                ->whereDate('date', $date)
+                ->exists(),
+            404
+        );
+
+        $students = DB::table('attendances')
+            ->join('students', 'attendances.student_id', '=', 'students.id')
+            ->where('attendances.schedule_id', $schedule->id)
+            ->whereDate('attendances.date', $date)
+            ->select(
+                'attendances.id as attendance_id',
+                'attendances.date',
+                'attendances.status',
+                'attendances.note',
+                'students.nis',
+                'students.name'
+            )
+            ->orderBy('students.name')
+            ->get();
+
+        return view('guru.absensi.detail', compact(
+            'schedule',
+            'students',
+            'date'
+        ));
+    }
+
+    /**
+ * Menampilkan form edit catatan absensi seorang siswa.
+ */
+public function edit($scheduleId, $date, $attendanceId)
+{
+    $teacher = Auth::user()?->teacher;
+
+    abort_if(!$teacher, 403);
+
+    $schedule = Schedule::with(['schoolClass', 'subject'])
+        ->where('teacher_id', $teacher->id)
+        ->findOrFail($scheduleId);
+
+    $attendance = Attendance::with('student')
+        ->where('schedule_id', $schedule->id)
+        ->whereDate('date', $date)
+        ->findOrFail($attendanceId);
+
+    return view('guru.absensi.edit', compact(
+        'schedule',
+        'attendance',
+        'date'
+    ));
+}
+
+/**
+ * Memperbarui status dan keterangan absensi siswa.
+ */
+public function update(Request $request, $scheduleId, $date, $attendanceId)
+{
+    $teacher = Auth::user()?->teacher;
+
+    abort_if(!$teacher, 403);
+
+    $schedule = Schedule::where('teacher_id', $teacher->id)
+        ->findOrFail($scheduleId);
+
+    $attendance = Attendance::where('schedule_id', $schedule->id)
+        ->whereDate('date', $date)
+        ->findOrFail($attendanceId);
+
+    $validated = $request->validate([
+        'status' => ['required', 'in:Hadir,Izin,Sakit,Alpa'],
+        'note' => ['nullable', 'string', 'max:1000'],
+    ]);
+
+    $attendance->status = $validated['status'];
+    $attendance->note = $validated['note'] ?? null;
+    $attendance->save();
+
+    return redirect()
+        ->route('guru.absensi.detail', [$schedule->id, $date])
+        ->with('success', 'Data absensi siswa berhasil diperbarui.');
+}
+
+    /**
+     * Menampilkan formulir tambah absensi.
      */
     public function create($scheduleId)
     {
@@ -57,7 +185,7 @@ class GuruAbsensiController extends Controller
     }
 
     /**
-     * Menyimpan absensi seluruh siswa untuk satu jadwal dan tanggal.
+     * Menyimpan absensi seluruh siswa.
      */
     public function store(Request $request, $scheduleId)
     {
@@ -108,7 +236,7 @@ class GuruAbsensiController extends Controller
         });
 
         return redirect()
-            ->route('guru.absensi.index')
+            ->route('guru.absensi.keterangan', $schedule->id)
             ->with('success', 'Absensi berhasil disimpan.');
     }
 }
