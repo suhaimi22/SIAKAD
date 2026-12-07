@@ -1,8 +1,7 @@
-
 <x-app-layout>
     <x-slot name="header">
         <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            Tambah Nilai Siswa
+            Tambah Komponen Penilaian
         </h2>
     </x-slot>
 
@@ -12,11 +11,11 @@
             <div class="bg-white shadow-sm rounded-lg p-6">
 
                 <h3 class="text-lg font-bold text-gray-800 mb-2">
-                    Form Tambah Nilai
+                    Form Komponen Penilaian
                 </h3>
 
                 <p class="text-sm text-gray-500 mb-6">
-                    Masukkan data nilai siswa dengan lengkap.
+                    Buat komponen penilaian untuk kelas dan mata pelajaran yang Anda ajar.
                 </p>
 
                 @if ($errors->any())
@@ -29,292 +28,177 @@
                     </div>
                 @endif
 
-                <form action="{{ route('guru.grades.store') }}" method="POST" id="gradeForm">
-                    @csrf
+                @if ($assignments->isEmpty())
+                    <div class="bg-yellow-50 border border-yellow-200 text-yellow-800 p-4 rounded-lg">
+                        Belum ada jadwal mengajar yang terhubung dengan akun Anda.
+                        Silakan hubungi admin untuk memeriksa data jadwal.
+                    </div>
+                @else
+                    <form action="{{ route('guru.grades.store') }}" method="POST">
+                        @csrf
 
-                    <!-- Nama Siswa / NIS -->
-                    <div class="mb-4 relative">
+                        <input type="hidden" name="class_id" id="class_id">
+                        <input type="hidden" name="subject_id" id="subject_id">
 
-                        <label class="block font-semibold text-gray-700 mb-2">
-                            Nama Siswa / NIS
-                        </label>
+                        <!-- Kelas dan Mata Pelajaran -->
+                        <div class="mb-5">
+                            <label class="block font-semibold text-gray-700 mb-2">
+                                Kelas dan Mata Pelajaran
+                            </label>
 
-                        <input type="hidden"
-                               name="student_id"
-                               id="student_id"
-                               value="{{ old('student_id') }}">
+                            <select id="assignment"
+                                    class="w-full border-gray-300 rounded-lg shadow-sm"
+                                    required>
+                                <option value="">-- Pilih Kelas dan Mata Pelajaran --</option>
 
-                        <input type="text"
-                               id="student_search"
-                               autocomplete="off"
-                               class="w-full border-gray-300 rounded-lg shadow-sm"
-                               placeholder="Ketik nama atau NIS siswa..."
-                               value="{{ old('student_id') ? optional($students->firstWhere('id', old('student_id')))->name : '' }}"
-                               required>
-
-                        <div id="student_results"
-                             class="hidden absolute z-50 w-full bg-white border border-gray-300 rounded-lg shadow-lg mt-1 max-h-60 overflow-y-auto">
-
-                            @foreach ($students as $student)
-
-                                <button type="button"
-                                        class="student-option w-full text-left px-4 py-3 hover:bg-blue-50 border-b"
-                                        data-id="{{ $student->id }}"
-                                        data-name="{{ $student->name }}"
-                                        data-nis="{{ $student->nis }}">
-
-                                    <span class="font-semibold text-gray-800">
-                                        {{ $student->name }}
-                                    </span>
-
-                                    <span class="text-sm text-gray-500 block">
-                                        NIS: {{ $student->nis }}
-                                        | Kelas:
-                                        {{ $student->schoolClass->class_name ?? 'Tanpa Kelas' }}
-                                    </span>
-
-                                </button>
-
-                            @endforeach
-
+                                @foreach ($assignments as $assignment)
+                                    <option
+                                        value="{{ $assignment->class_id }}|{{ $assignment->subject_id }}"
+                                        data-class="{{ $assignment->class_id }}"
+                                        data-subject="{{ $assignment->subject_id }}"
+                                        {{ old('class_id') == $assignment->class_id && old('subject_id') == $assignment->subject_id ? 'selected' : '' }}>
+                                        {{ $assignment->schoolClass->class_name ?? 'Kelas tidak ditemukan' }}
+                                        — 
+                                        {{ $assignment->subject->name ?? 'Mata pelajaran tidak ditemukan' }}
+                                    </option>
+                                @endforeach
+                            </select>
                         </div>
 
-                        <p id="student_message" class="text-sm text-gray-500 mt-2">
-                            Ketik nama atau NIS, kemudian pilih siswa dari hasil pencarian.
-                        </p>
+                        <!-- Nama Komponen -->
+                        <div class="mb-5">
+                            <label class="block font-semibold text-gray-700 mb-2">
+                                Nama Komponen
+                            </label>
 
-                    </div>
+                            <input type="text"
+                                   name="name"
+                                   value="{{ old('name') }}"
+                                   class="w-full border-gray-300 rounded-lg shadow-sm"
+                                   placeholder="Contoh: Tugas 1 - Hukum Newton"
+                                   maxlength="255"
+                                   required>
+                        </div>
 
-                    <!-- Mata Pelajaran -->
-                    <div class="mb-4">
+                        <!-- Jenis Komponen -->
+                        <div class="mb-5">
+                            <label class="block font-semibold text-gray-700 mb-2">
+                                Jenis Komponen
+                            </label>
 
-                        <label class="block font-semibold text-gray-700 mb-2">
-                            Mata Pelajaran
-                        </label>
-
-                        <select name="subject_id"
-                                class="w-full border-gray-300 rounded-lg shadow-sm"
-                                required>
-
-                            <option value="">-- Pilih Mata Pelajaran --</option>
-
-                            @foreach ($subjects as $subject)
-                                <option value="{{ $subject->id }}"
-                                    {{ old('subject_id') == $subject->id ? 'selected' : '' }}>
-                                    {{ $subject->name }}
+                            <select name="type"
+                                    class="w-full border-gray-300 rounded-lg shadow-sm"
+                                    required>
+                                <option value="">-- Pilih Jenis Komponen --</option>
+                                <option value="tugas" {{ old('type') == 'tugas' ? 'selected' : '' }}>
+                                    Tugas
                                 </option>
-                            @endforeach
+                                <option value="uts" {{ old('type') == 'uts' ? 'selected' : '' }}>
+                                    UTS
+                                </option>
+                                <option value="uas" {{ old('type') == 'uas' ? 'selected' : '' }}>
+                                    UAS
+                                </option>
+                            </select>
 
-                        </select>
+                            <p class="text-xs text-gray-500 mt-2">
+                                UTS dan UAS wajib tersedia dalam setiap kelompok penilaian.
+                            </p>
+                        </div>
 
-                    </div>
+                        <!-- Bobot -->
+                        <div class="mb-5">
+                            <label class="block font-semibold text-gray-700 mb-2">
+                                Bobot Penilaian (%)
+                            </label>
 
-                    <!-- Nilai -->
-                    <div class="mb-4">
+                            <input type="number"
+                                   name="weight"
+                                   value="{{ old('weight') }}"
+                                   min="0"
+                                   max="100"
+                                   step="0.01"
+                                   class="w-full border-gray-300 rounded-lg shadow-sm"
+                                   placeholder="Contoh: 20"
+                                   required>
 
-                        <label class="block font-semibold text-gray-700 mb-2">
-                            Nilai Siswa
-                        </label>
+                            <p class="text-xs text-gray-500 mt-2">
+                                Bobot ditentukan oleh guru. Total bobot akan digunakan dalam perhitungan nilai akhir.
+                            </p>
+                        </div>
 
-                        <input type="number"
-                               name="score"
-                               min="0"
-                               max="100"
-                               step="0.01"
-                               value="{{ old('score') }}"
-                               class="w-full border-gray-300 rounded-lg shadow-sm"
-                               placeholder="Masukkan nilai 0 - 100"
-                               required>
+                        <!-- Semester -->
+                        <div class="mb-5">
+                            <label class="block font-semibold text-gray-700 mb-2">
+                                Semester
+                            </label>
 
-                    </div>
+                            <select name="semester"
+                                    class="w-full border-gray-300 rounded-lg shadow-sm"
+                                    required>
+                                <option value="">-- Pilih Semester --</option>
+                                <option value="Ganjil" {{ old('semester') == 'Ganjil' ? 'selected' : '' }}>
+                                    Ganjil
+                                </option>
+                                <option value="Genap" {{ old('semester') == 'Genap' ? 'selected' : '' }}>
+                                    Genap
+                                </option>
+                            </select>
+                        </div>
 
-                    <!-- Semester -->
-                    <div class="mb-4">
+                        <!-- Tahun Ajaran -->
+                        <div class="mb-6">
+                            <label class="block font-semibold text-gray-700 mb-2">
+                                Tahun Ajaran
+                            </label>
 
-                        <label class="block font-semibold text-gray-700 mb-2">
-                            Semester
-                        </label>
+                            <input type="text"
+                                   name="academic_year"
+                                   value="{{ old('academic_year') }}"
+                                   class="w-full border-gray-300 rounded-lg shadow-sm"
+                                   placeholder="Contoh: 2026/2027"
+                                   required>
 
-                        <select name="semester"
-                                class="w-full border-gray-300 rounded-lg shadow-sm"
-                                required>
+                            <p class="text-xs text-gray-500 mt-2">
+                                Gunakan format tahun awal/tahun akhir, misalnya 2026/2027.
+                            </p>
+                        </div>
 
-                            <option value="">-- Pilih Semester --</option>
+                        <!-- Tombol -->
+                        <div class="flex justify-end gap-3">
+                            <a href="{{ route('guru.grades.index') }}"
+                               class="px-5 py-2 bg-gray-500 hover:bg-gray-600 text-white rounded-lg">
+                                Kembali
+                            </a>
 
-                            <option value="Ganjil"
-                                {{ old('semester') == 'Ganjil' ? 'selected' : '' }}>
-                                Ganjil
-                            </option>
-
-                            <option value="Genap"
-                                {{ old('semester') == 'Genap' ? 'selected' : '' }}>
-                                Genap
-                            </option>
-
-                        </select>
-
-                    </div>
-
-                    <!-- Tahun Ajaran -->
-                    <div class="mb-4">
-
-                        <label class="block font-semibold text-gray-700 mb-2">
-                            Tahun Ajaran
-                        </label>
-
-                        <input type="text"
-                               name="academic_year"
-                               value="{{ old('academic_year') }}"
-                               class="w-full border-gray-300 rounded-lg shadow-sm"
-                               placeholder="Contoh: 2026/2027"
-                               required>
-
-                    </div>
-
-                    <!-- Keterangan -->
-                    <div class="mb-6">
-
-                        <label class="block font-semibold text-gray-700 mb-2">
-                            Keterangan
-                        </label>
-
-                        <textarea name="description"
-                                  rows="4"
-                                  class="w-full border-gray-300 rounded-lg shadow-sm"
-                                  placeholder="Masukkan keterangan tambahan (opsional)">{{ old('description') }}</textarea>
-
-                    </div>
-
-                    <!-- Tombol -->
-                    <div class="flex justify-end gap-3">
-
-                        <a href="{{ route('guru.grades.index') }}"
-                           class="px-5 py-2 bg-gray-500 hover:bg-gray-600 text-white rounded-lg">
-                            Kembali
-                        </a>
-
-                        <button type="submit"
-                                class="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg">
-                            Simpan Nilai
-                        </button>
-
-                    </div>
-
-                </form>
+                            <button type="submit"
+                                    class="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg">
+                                Simpan Komponen
+                            </button>
+                        </div>
+                    </form>
+                @endif
 
             </div>
         </div>
     </div>
 
-    <!-- JavaScript Pencarian Siswa -->
     <script>
         document.addEventListener('DOMContentLoaded', function () {
+            const assignment = document.getElementById('assignment');
+            const classInput = document.getElementById('class_id');
+            const subjectInput = document.getElementById('subject_id');
 
-            const searchInput = document.getElementById('student_search');
-            const studentId = document.getElementById('student_id');
-            const results = document.getElementById('student_results');
-            const message = document.getElementById('student_message');
-            const options = document.querySelectorAll('.student-option');
-            const gradeForm = document.getElementById('gradeForm');
+            function updateAssignment() {
+                const selected = assignment.options[assignment.selectedIndex];
 
-            // Pencarian berdasarkan nama atau NIS
-            searchInput.addEventListener('input', function () {
+                classInput.value = selected.dataset.class || '';
+                subjectInput.value = selected.dataset.subject || '';
+            }
 
-                const keyword = this.value.toLowerCase().trim();
+            assignment.addEventListener('change', updateAssignment);
 
-                // Hapus pilihan sebelumnya jika teks diubah
-                studentId.value = '';
-
-                if (keyword === '') {
-                    results.classList.add('hidden');
-                    message.textContent =
-                        'Ketik nama atau NIS, kemudian pilih siswa dari hasil pencarian.';
-                    return;
-                }
-
-                results.classList.remove('hidden');
-
-                let found = 0;
-
-                options.forEach(function (option) {
-
-                    const name = option.dataset.name.toLowerCase();
-                    const nis = option.dataset.nis.toLowerCase();
-
-                    if (name.includes(keyword) || nis.includes(keyword)) {
-
-                        option.classList.remove('hidden');
-                        found++;
-
-                    } else {
-
-                        option.classList.add('hidden');
-
-                    }
-
-                });
-
-                if (found === 0) {
-
-                    message.textContent = 'Siswa tidak ditemukan.';
-
-                } else {
-
-                    message.textContent = 'Silakan pilih siswa yang sesuai.';
-
-                }
-
-            });
-
-            // Memilih siswa dari hasil pencarian
-            options.forEach(function (option) {
-
-                option.addEventListener('click', function () {
-
-                    studentId.value = this.dataset.id;
-
-                    searchInput.value =
-                        this.dataset.name + ' - NIS: ' + this.dataset.nis;
-
-                    results.classList.add('hidden');
-
-                    message.textContent = 'Siswa berhasil dipilih.';
-
-                });
-
-            });
-
-            // Menutup hasil pencarian jika klik di luar
-            document.addEventListener('click', function (event) {
-
-                if (!searchInput.contains(event.target) &&
-                    !results.contains(event.target)) {
-
-                    results.classList.add('hidden');
-
-                }
-
-            });
-
-            // Pastikan guru memilih siswa dari hasil pencarian
-            gradeForm.addEventListener('submit', function (event) {
-
-                if (!studentId.value) {
-
-                    event.preventDefault();
-
-                    message.textContent =
-                        'Silakan pilih siswa dari hasil pencarian terlebih dahulu.';
-
-                    message.classList.add('text-red-600');
-
-                    searchInput.focus();
-
-                }
-
-            });
-
+            updateAssignment();
         });
     </script>
-
 </x-app-layout>
