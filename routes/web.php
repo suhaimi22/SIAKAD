@@ -1,4 +1,3 @@
-
 <?php
 
 use Illuminate\Support\Facades\Route;
@@ -103,11 +102,24 @@ Route::middleware('auth')->group(function () {
             Route::get('/absensi', [GuruAbsensiController::class, 'index'])
                 ->name('absensi.index');
 
-            Route::get('/absensi/{scheduleId}', [GuruAbsensiController::class, 'create'])
+            Route::get('/absensi/{scheduleId}', [GuruAbsensiController::class, 'keterangan'])
+                ->name('absensi.keterangan');
+
+            Route::get('/absensi/{scheduleId}/tambah', [GuruAbsensiController::class, 'create'])
                 ->name('absensi.create');
 
             Route::post('/absensi/{scheduleId}', [GuruAbsensiController::class, 'store'])
                 ->name('absensi.store');
+
+            Route::get('/absensi/{scheduleId}/detail/{date}', [GuruAbsensiController::class, 'detail'])
+                ->name('absensi.detail');
+            
+            // Edit absensi siswa
+            Route::get('/absensi/{scheduleId}/detail/{date}/{attendanceId}/edit', [GuruAbsensiController::class, 'edit'])
+                ->name('absensi.edit');
+
+            Route::put('/absensi/{scheduleId}/detail/{date}/{attendanceId}', [GuruAbsensiController::class, 'update'])
+                ->name('absensi.update');
 
             // Tambah siswa ke kelas
             Route::post('/kelas/{id}/siswa', [GuruKelasController::class, 'storeStudent'])
