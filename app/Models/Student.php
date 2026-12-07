@@ -26,4 +26,14 @@ class Student extends Model
     {
         return $this->hasMany(Grade::class);
     }
+
+    public function gradeDetails(): HasMany
+    {
+        return $this->hasMany(GradeDetail::class, 'student_id');
+    }
+
+    public function semesterGrades(): HasMany
+    {
+        return $this->hasMany(StudentSemesterGrade::class, 'student_id');
+    }
 }
