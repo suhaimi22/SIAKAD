@@ -140,9 +140,23 @@ Route::middleware('auth')->group(function () {
             // NILAI SISWA
             // ======================================
 
-            // Daftar kelompok penilaian
+            // Halaman daftar mata pelajaran
             Route::get('/nilai', [GradeController::class, 'index'])
                 ->name('grades.index');
+
+            Route::put('/nilai/komponen/{componentId}/bobot', [GradeController::class, 'updateWeight'])
+                ->name('grades.weight.update');
+            
+            Route::post('/nilai/inisialisasi', [GradeController::class, 'initializeGroup'])
+                ->name('grades.initialize');
+
+            // Halaman daftar kelas berdasarkan mata pelajaran
+            Route::get('/nilai/mapel/{subjectId}', [GradeController::class, 'subjectClasses'])
+                ->name('grades.classes');
+
+            // Rekap nilai sementara
+            Route::get('/nilai/rekap/{componentId}', [GradeController::class, 'recap'])
+                ->name('grades.recap');
 
             // Form tambah komponen penilaian
             Route::get('/nilai/tambah', [GradeController::class, 'create'])
@@ -151,16 +165,22 @@ Route::middleware('auth')->group(function () {
             // Simpan komponen penilaian
             Route::post('/nilai', [GradeController::class, 'store'])
                 ->name('grades.store');
-            
+
             // Detail komponen dan daftar siswa
             Route::get('/nilai/komponen/{componentId}', [GradeController::class, 'show'])
                 ->name('grades.show');
 
+            Route::delete('/nilai/komponen/{componentId}', [GradeController::class, 'destroy'])
+                ->name('grades.destroy');
+
             // Simpan nilai seluruh siswa
             Route::put('/nilai/komponen/{componentId}', [GradeController::class, 'updateDetails'])
                 ->name('grades.details.update');
-        });
 
+            // Finalisasi nilai
+            Route::post('/nilai/komponen/{componentId}/finalisasi', [GradeController::class, 'finalize'])
+                ->name('grades.finalize');
+        });
     // ==========================================
     // PROFIL PENGGUNA
     // ==========================================

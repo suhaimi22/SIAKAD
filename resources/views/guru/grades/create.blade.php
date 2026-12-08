@@ -56,10 +56,11 @@
                                         value="{{ $assignment->class_id }}|{{ $assignment->subject_id }}"
                                         data-class="{{ $assignment->class_id }}"
                                         data-subject="{{ $assignment->subject_id }}"
-                                        {{ old('class_id') == $assignment->class_id && old('subject_id') == $assignment->subject_id ? 'selected' : '' }}>
-                                        {{ $assignment->schoolClass->class_name ?? 'Kelas tidak ditemukan' }}
-                                        — 
-                                        {{ $assignment->subject->name ?? 'Mata pelajaran tidak ditemukan' }}
+                                        {{ (old('class_id', $selectedClass ?? '') == $assignment->class_id
+                                            && old('subject_id', $selectedSubject ?? '') == $assignment->subject_id) ? 'selected' : '' }}
+                                    >
+                                        {{ $assignment->schoolClass->class_name }}
+                                        — {{ $assignment->subject->name }}
                                     </option>
                                 @endforeach
                             </select>
@@ -86,17 +87,14 @@
                                 Jenis Komponen
                             </label>
 
-                            <select name="type"
-                                    class="w-full border-gray-300 rounded-lg shadow-sm"
-                                    required>
-                                <option value="">-- Pilih Jenis Komponen --</option>
-                                <option value="tugas" {{ old('type') == 'tugas' ? 'selected' : '' }}>
+                            <select name="type" id="type" required>
+                                <option value="tugas" {{ old('type', $selectedType ?? 'tugas') == 'tugas' ? 'selected' : '' }}>
                                     Tugas
                                 </option>
-                                <option value="uts" {{ old('type') == 'uts' ? 'selected' : '' }}>
+                                <option value="uts" {{ old('type', $selectedType ?? '') == 'uts' ? 'selected' : '' }}>
                                     UTS
                                 </option>
-                                <option value="uas" {{ old('type') == 'uas' ? 'selected' : '' }}>
+                                <option value="uas" {{ old('type', $selectedType ?? '') == 'uas' ? 'selected' : '' }}>
                                     UAS
                                 </option>
                             </select>
@@ -133,14 +131,21 @@
                                 Semester
                             </label>
 
-                            <select name="semester"
-                                    class="w-full border-gray-300 rounded-lg shadow-sm"
-                                    required>
+                            <select
+                                name="semester"
+                                id="semester"
+                                class="w-full border-gray-300 rounded-lg shadow-sm"
+                                required
+                            >
                                 <option value="">-- Pilih Semester --</option>
-                                <option value="Ganjil" {{ old('semester') == 'Ganjil' ? 'selected' : '' }}>
+
+                                <option value="Ganjil"
+                                    {{ old('semester', $selectedSemester ?? '') == 'Ganjil' ? 'selected' : '' }}>
                                     Ganjil
                                 </option>
-                                <option value="Genap" {{ old('semester') == 'Genap' ? 'selected' : '' }}>
+
+                                <option value="Genap"
+                                    {{ old('semester', $selectedSemester ?? '') == 'Genap' ? 'selected' : '' }}>
                                     Genap
                                 </option>
                             </select>
@@ -152,12 +157,13 @@
                                 Tahun Ajaran
                             </label>
 
-                            <input type="text"
-                                   name="academic_year"
-                                   value="{{ old('academic_year') }}"
-                                   class="w-full border-gray-300 rounded-lg shadow-sm"
-                                   placeholder="Contoh: 2026/2027"
-                                   required>
+                            <input
+                                type="text"
+                                name="academic_year"
+                                value="{{ old('academic_year', $selectedAcademicYear ?? '') }}"
+                                placeholder="Contoh: 2026/2027"
+                                required
+                            >
 
                             <p class="text-xs text-gray-500 mt-2">
                                 Gunakan format tahun awal/tahun akhir, misalnya 2026/2027.
@@ -188,6 +194,10 @@
             const assignment = document.getElementById('assignment');
             const classInput = document.getElementById('class_id');
             const subjectInput = document.getElementById('subject_id');
+
+            if (!assignment || !classInput || !subjectInput) {
+                return;
+            }
 
             function updateAssignment() {
                 const selected = assignment.options[assignment.selectedIndex];

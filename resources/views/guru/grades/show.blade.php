@@ -28,9 +28,9 @@
                         </p>
                     </div>
 
-                    <a href="{{ route('guru.grades.index') }}"
-                       class="px-4 py-2 bg-gray-500 hover:bg-gray-600 text-white rounded-lg text-center">
-                        Kembali
+                    <a href="{{ route('guru.grades.recap', $gradeComponent->id) }}"
+                        class="px-4 py-2 bg-gray-500 hover:bg-gray-600 text-white rounded-lg text-center">
+                        ← Kembali ke Rekap Nilai
                     </a>
                 </div>
 
@@ -45,10 +45,57 @@
                     </div>
 
                     <div class="bg-gray-50 rounded-lg p-4">
-                        <p class="text-sm text-gray-500">Bobot</p>
-                        <p class="font-semibold text-gray-800 mt-1">
-                            {{ number_format($gradeComponent->weight, 2, ',', '.') }}%
+                        <p class="text-sm text-gray-500 mb-2">
+                            Bobot Penilaian
                         </p>
+
+                        @if (!$finalized)
+
+                            <form
+                                action="{{ route('guru.grades.weight.update', $gradeComponent->id) }}"
+                                method="POST"
+                            >
+                                @csrf
+                                @method('PUT')
+
+                                <div class="flex items-center gap-2">
+                                    <div class="relative flex-1">
+                                        <input
+                                            type="number"
+                                            name="weight"
+                                            value="{{ old('weight', $gradeComponent->weight) }}"
+                                            min="0"
+                                            max="100"
+                                            step="0.01"
+                                            required
+                                            class="w-full border-gray-300 rounded-lg shadow-sm pr-8 font-semibold text-gray-800"
+                                        >
+
+                                        <span class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500">
+                                            %
+                                        </span>
+                                    </div>
+
+                                    <button
+                                        type="submit"
+                                        class="px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg transition"
+                                    >
+                                        Simpan
+                                    </button>
+                                </div>
+                            </form>
+
+                        @else
+
+                            <p class="font-semibold text-gray-800 mt-1">
+                                {{ number_format($gradeComponent->weight, 2, ',', '.') }}%
+                            </p>
+
+                            <p class="text-xs text-gray-500 mt-2">
+                                Bobot terkunci setelah finalisasi.
+                            </p>
+
+                        @endif
                     </div>
 
                     <div class="bg-gray-50 rounded-lg p-4">
@@ -209,9 +256,6 @@
                                         {{-- Keterangan --}}
                                         <td class="border p-3">
                                             <span class="grade-description inline-block px-3 py-1 rounded-full text-xs font-semibold {{ $descriptionClass }}">
-                                                class="grade-description inline-block px-3 py-1 rounded-full text-xs font-semibold"
-                                                style="{{ $description === 'Belum Dinilai' ? 'background-color: #fef08a; color: #854d0e;' : '' }}"
-                                            >
                                                 {{ $description }}
                                             </span>
                                         </td>
