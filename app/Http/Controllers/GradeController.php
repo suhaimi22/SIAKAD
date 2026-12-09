@@ -962,7 +962,7 @@ class GradeController extends Controller
 
             $row = [
                 $index + 1,
-                "'" . $student->nis,
+                (string) $student->nis,
                 $student->name,
             ];
 

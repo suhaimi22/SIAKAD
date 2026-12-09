@@ -5,9 +5,17 @@ namespace App\Exports;
 use Maatwebsite\Excel\Concerns\FromArray;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithStyles;
+use Maatwebsite\Excel\Concerns\WithCustomValueBinder;
+use PhpOffice\PhpSpreadsheet\Cell\Cell;
+use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
+use PhpOffice\PhpSpreadsheet\Cell\DefaultValueBinder;
 
-class GradeRecapExport implements FromArray, ShouldAutoSize, WithStyles
+class GradeRecapExport extends DefaultValueBinder implements
+    FromArray,
+    ShouldAutoSize,
+    WithStyles,
+    WithCustomValueBinder
 {
     protected array $rows;
 
@@ -21,14 +29,30 @@ class GradeRecapExport implements FromArray, ShouldAutoSize, WithStyles
         return $this->rows;
     }
 
+    public function bindValue(Cell $cell, $value): bool
+    {
+        // Kolom B mulai baris 9 adalah kolom NIS.
+        if ($cell->getColumn() === 'B' && $cell->getRow() >= 9) {
+            $cell->setValueExplicit(
+                (string) $value,
+                DataType::TYPE_STRING
+            );
+
+            return true;
+        }
+
+        return parent::bindValue($cell, $value);
+    }
+
     public function styles(Worksheet $sheet): array
     {
-        // Tinggi baris judul dan header tabel.
+        $lastColumn = $sheet->getHighestColumn();
+        $lastRow = $sheet->getHighestRow();
+
         $sheet->getRowDimension(1)->setRowHeight(25);
         $sheet->getRowDimension(8)->setRowHeight(24);
 
-        // Header tabel.
-        $sheet->getStyle('A8:Z8')->applyFromArray([
+        $sheet->getStyle("A8:{$lastColumn}8")->applyFromArray([
             'font' => [
                 'bold' => true,
                 'color' => [
@@ -48,7 +72,6 @@ class GradeRecapExport implements FromArray, ShouldAutoSize, WithStyles
             ],
         ]);
 
-        // Judul utama.
         $sheet->getStyle('A1')->applyFromArray([
             'font' => [
                 'bold' => true,
@@ -59,16 +82,11 @@ class GradeRecapExport implements FromArray, ShouldAutoSize, WithStyles
             ],
         ]);
 
-        // Label informasi.
         $sheet->getStyle('A2:A7')->applyFromArray([
             'font' => [
                 'bold' => true,
             ],
         ]);
-
-        // Garis tabel.
-        $lastRow = $sheet->getHighestRow();
-        $lastColumn = $sheet->getHighestColumn();
 
         $sheet->getStyle("A8:{$lastColumn}{$lastRow}")
             ->applyFromArray([
@@ -85,7 +103,6 @@ class GradeRecapExport implements FromArray, ShouldAutoSize, WithStyles
                 ],
             ]);
 
-        // Rata tengah untuk nomor dan nilai.
         $sheet->getStyle("A9:A{$lastRow}")
             ->getAlignment()
             ->setHorizontal('center');
