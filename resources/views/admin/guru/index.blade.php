@@ -1,290 +1,111 @@
-
 <x-app-layout>
     <x-slot name="header">
         <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            Kelola Akun Guru
+            {{ __('Kelola Akun Guru') }}
         </h2>
     </x-slot>
 
-    <style>
-        .guru-container {
-            max-width: 1100px;
-            margin: 32px auto 0;
-            padding: 25px;
-            background: white;
-            border-radius: 12px;
-            color: #333;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
-        }
-
-        .guru-heading {
-            margin-bottom: 25px;
-        }
-
-        .guru-title {
-            font-size: 23px;
-            font-weight: bold;
-            color: #263b60;
-            margin-bottom: 7px;
-        }
-
-        .guru-description {
-            color: #777;
-            font-size: 14px;
-        }
-
-        .guru-toolbar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 15px;
-            margin-bottom: 22px;
-        }
-
-        .guru-section-title {
-            font-size: 17px;
-            font-weight: bold;
-            color: #263b60;
-        }
-
-        .guru-btn {
-            display: inline-block;
-            padding: 9px 15px;
-            border: none;
-            border-radius: 6px;
-            color: white;
-            text-decoration: none;
-            font-size: 13px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: 0.2s;
-        }
-
-        .btn-add {
-            background: #198754;
-        }
-
-        .btn-add:hover {
-            background: #146c43;
-        }
-
-        .btn-edit {
-            background: #eab308;
-        }
-
-        .btn-edit:hover {
-            background: #ca8a04;
-        }
-
-        .btn-delete {
-            background: #dc3545;
-        }
-
-        .btn-delete:hover {
-            background: #bb2d3b;
-        }
-
-        .guru-alert {
-            padding: 13px 16px;
-            margin-bottom: 20px;
-            border-radius: 7px;
-            font-size: 14px;
-        }
-
-        .alert-success {
-            background: #d1e7dd;
-            color: #0f5132;
-            border: 1px solid #badbcc;
-        }
-
-        .guru-table-wrapper {
-            overflow-x: auto;
-            border: 1px solid #e5e7eb;
-            border-radius: 8px;
-        }
-
-        .guru-table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 14px;
-        }
-
-        .guru-table th {
-            background: #263b60;
-            color: white;
-            padding: 14px 12px;
-            text-align: center;
-            white-space: nowrap;
-        }
-
-        .guru-table td {
-            padding: 13px 12px;
-            border-bottom: 1px solid #e5e7eb;
-            text-align: center;
-        }
-
-        .guru-table tbody tr:nth-child(even) {
-            background: #f8fafc;
-        }
-
-        .guru-table tbody tr:hover {
-            background: #eef3fa;
-        }
-
-        .guru-table tbody tr:last-child td {
-            border-bottom: none;
-        }
-
-        .guru-actions {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .guru-empty {
-            padding: 25px !important;
-            color: #777;
-            text-align: center;
-        }
-        
-        .btn-back {
-            background: #6c757d;
-            margin-top: 22px;
-        }
-
-        .guru-toolbar-actions {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .btn-back {
-            background: #6c757d;
-            margin-top: 0;
-        }
-
-        @media (max-width: 650px) {
-            .guru-toolbar-actions {
-                width: 100%;
-            }
-
-            .guru-toolbar-actions .guru-btn {
-                flex: 1;
-                text-align: center;
-            }
-        }
-
-        @media (max-width: 650px) {
-            .guru-container {
-                margin: 20px 15px 0;
-                padding: 18px;
-            }
-
-            .guru-toolbar {
-                align-items: flex-start;
-                flex-direction: column;
-            }
-
-            .btn-add {
-                width: 100%;
-                text-align: center;
-            }
-        }
-    </style>
-
-    <div class="py-6">
-        <div class="guru-container">
-
-            <div class="guru-heading">
-                <h2 class="guru-title">Manajemen Akun Guru</h2>
-                <p class="guru-description">
-                    Kelola informasi akun dan identitas guru yang terdaftar
-                    dalam sistem akademik.
-                </p>
-            </div>
-
-            @if (session('success'))
-                <div class="guru-alert alert-success">
-                    {{ session('success') }}
-                </div>
-            @endif
-
-            <div class="guru-toolbar">
+    <div class="py-8">
+        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+            <div class="bg-white overflow-hidden shadow-sm sm:rounded-xl p-8">
                 
-                <h3 class="guru-section-title">Daftar Akun Guru</h3>
-
-                <div class="guru-toolbar-actions">
-                    <a href="{{ route('admin.dashboard') }}"
-                        class="guru-btn btn-back">
-                        Kembali
-                    </a>
-
-                    <a href="{{ route('admin.guru.create') }}"
-                        class="guru-btn btn-add">
-                        + Tambah Guru
-                    </a>
+                {{-- Judul & Deskripsi --}}
+                <div class="mb-6">
+                    <h1 class="text-2xl font-bold text-[#1E325C]">Data Akun Guru</h1>
+                    <p class="text-sm text-gray-500 mt-1">
+                        Kelola informasi akun dan identitas guru yang terdaftar dalam sistem akademik.
+                    </p>
                 </div>
-            </div>
 
-            <div class="guru-table-wrapper">
-                <table class="guru-table">
-                    <thead>
-                        <tr>
-                            <th style="width: 65px;">No.</th>
-                            <th>Nama Guru</th>
-                            <th>NIP</th>
-                            <th>Email</th>
-                            <th style="width: 180px;">Aksi</th>
-                        </tr>
-                    </thead>
+                @if(session('success'))
+                    <div class="mb-4 p-4 bg-green-100 border border-green-300 text-green-800 rounded-lg text-sm">
+                        {{ session('success') }}
+                    </div>
+                @endif
 
-                    <tbody>
-                        @forelse ($gurus as $guru)
+                {{-- Baris Pencarian & Tombol Aksi --}}
+                <div class="flex flex-col md:flex-row justify-between items-center gap-4 mb-6">
+                    <form action="{{ route('admin.teachers.index') }}" method="GET" class="flex items-center gap-2 w-full md:w-auto">
+                        <input 
+                            type="text" 
+                            name="search" 
+                            value="{{ request('search') }}" 
+                            placeholder="Cari NIP, nama guru, atau email..." 
+                            class="w-full md:w-80 rounded-lg border-gray-300 shadow-sm focus:border-blue-600 focus:ring-blue-600 text-sm py-2.5 px-4"
+                        >
+                        <button type="submit" class="bg-[#21467A] hover:bg-[#19355c] text-white font-medium text-sm px-5 py-2.5 rounded-lg transition">
+                            Cari
+                        </button>
+                        @if(request('search'))
+                            <a href="{{ route('admin.teachers.index') }}" class="text-sm text-gray-500 hover:text-gray-700 px-2">
+                                Reset
+                            </a>
+                        @endif
+                    </form>
+
+                    <div class="flex items-center gap-2.5 w-full md:w-auto justify-end">
+                        <a href="{{ route('dashboard') }}" class="bg-[#6B7280] hover:bg-[#4B5563] text-white font-medium text-sm px-4 py-2.5 rounded-lg transition">
+                            Kembali
+                        </a>
+                        <a href="{{ route('admin.teachers.create') }}" class="bg-[#15803D] hover:bg-[#166534] text-white font-medium text-sm px-4 py-2.5 rounded-lg transition">
+                            + Tambah Guru
+                        </a>
+                    </div>
+                </div>
+
+                {{-- Tabel Data --}}
+                <div class="overflow-x-auto border border-gray-200 rounded-lg">
+                    <table class="min-w-full divide-y divide-gray-200 text-sm text-left">
+                        <thead class="bg-[#1E325C] text-white">
                             <tr>
-                                <td>{{ $loop->iteration }}</td>
-
-                                <td>{{ $guru->name }}</td>
-
-                                <td>{{ $guru->teacher?->nip ?? '-' }}</td>
-
-                                <td>{{ $guru->email }}</td>
-
-                                <td>
-                                    <div class="guru-actions">
-
-                                        <a href="{{ route('admin.guru.edit', $guru->id) }}"
-                                           class="guru-btn btn-edit">
-                                            Edit
-                                        </a>
-
-                                        <form action="{{ route('admin.guru.destroy', $guru->id) }}"
-                                              method="POST"
-                                              onsubmit="return confirm('Yakin ingin menghapus akun Guru ini?')">
-
-                                            @csrf
-                                            @method('DELETE')
-
-                                            <button type="submit"
-                                                    class="guru-btn btn-delete">
-                                                Hapus
-                                            </button>
-                                        </form>
-
-                                    </div>
-                                </td>
+                                <th class="px-5 py-3.5 font-semibold w-16">No</th>
+                                <th class="px-5 py-3.5 font-semibold">NIP</th>
+                                <th class="px-5 py-3.5 font-semibold">Nama Guru</th>
+                                <th class="px-5 py-3.5 font-semibold">Email</th>
+                                <th class="px-5 py-3.5 font-semibold w-64">Aksi</th>
                             </tr>
-                        @empty
-                            <tr>
-                                <td colspan="5" class="guru-empty">
-                                    Belum ada akun Guru yang terdaftar.
-                                </td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody class="divide-y divide-gray-200 bg-white">
+                            @forelse($teachers as $teacher)
+                                <tr class="hover:bg-gray-50 transition">
+                                    <td class="px-5 py-4 text-gray-700">{{ $loop->iteration }}</td>
+                                    <td class="px-5 py-4">
+                                        <span class="bg-blue-50 text-[#1E325C] font-semibold px-2.5 py-1 rounded text-xs">
+                                            {{ $teacher->nip ?? '-' }}
+                                        </span>
+                                    </td>
+                                    <td class="px-5 py-4 font-semibold text-[#1E325C]">{{ $teacher->name }}</td>
+                                    <td class="px-5 py-4 text-gray-600">{{ $teacher->email }}</td>
+                                    <td class="px-5 py-4">
+                                        <div class="flex items-center gap-2">
+                                            <a href="{{ route('admin.teachers.show', $teacher->id) }}" class="bg-[#215393] hover:bg-[#193f70] text-white font-medium text-xs px-3.5 py-2 rounded-md transition">
+                                                Detail
+                                            </a>
+                                            <a href="{{ route('admin.teachers.edit', $teacher->id) }}" class="bg-[#EAB308] hover:bg-[#CA8A04] text-white font-medium text-xs px-3.5 py-2 rounded-md transition">
+                                                Edit
+                                            </a>
+                                            <form action="{{ route('admin.teachers.destroy', $teacher->id) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus akun guru ini?');">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="bg-[#DC2626] hover:bg-[#B91C1C] text-white font-medium text-xs px-3.5 py-2 rounded-md transition">
+                                                    Hapus
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="5" class="px-5 py-8 text-center text-gray-500">
+                                        Belum ada data guru.
+                                    </td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+
             </div>
         </div>
     </div>
-    
 </x-app-layout>

@@ -1,364 +1,117 @@
- 
 <x-app-layout>
     <x-slot name="header">
         <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            Data Jadwal Pelajaran
+            {{ __('Data Jadwal Pelajaran') }}
         </h2>
     </x-slot>
 
-    <style>
-
-        .schedule-container {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 32px 20px;
-        }
-
-        .schedule-card {
-            background: white;
-            border-radius: 12px;
-            padding: 28px;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
-        }
-
-        .schedule-title {
-            color: #263b60;
-            font-size: 22px;
-            font-weight: bold;
-        }
-
-        .schedule-description {
-            color: #6b7280;
-            font-size: 14px;
-            margin-top: 6px;
-        }
-
-        .schedule-button {
-            display: inline-block;
-            padding: 10px 16px;
-            border-radius: 7px;
-            font-size: 13px;
-            font-weight: bold;
-            text-decoration: none;
-            transition: 0.2s;
-        }
-
-        .btn-add {
-            background: #198754;
-            color: white;
-        }
-
-        .btn-add:hover {
-            background: #146c43;
-        }
-
-        .btn-back {
-            background: #6b7280;
-            color: white;
-        }
-
-        .btn-back:hover {
-            background: #4b5563;
-        }
-
-        .schedule-search {
-            display: flex;
-            gap: 10px;
-            margin: 24px 0;
-            flex-wrap: wrap;
-        }
-
-        .schedule-search input {
-            flex: 1;
-            min-width: 220px;
-            padding: 10px 13px;
-            border: 1px solid #d1d5db;
-            border-radius: 7px;
-            font-size: 13px;
-        }
-
-        .schedule-search input:focus {
-            outline: none;
-            border-color: #263b60;
-            box-shadow: 0 0 0 2px rgba(38, 59, 96, 0.1);
-        }
-
-        .btn-search {
-            background: #263b60;
-            color: white;
-            border: none;
-            padding: 10px 18px;
-            border-radius: 7px;
-            cursor: pointer;
-            font-size: 13px;
-            font-weight: bold;
-        }
-
-        .btn-search:hover {
-            background: #1b2b48;
-        }
-
-        .btn-reset {
-            color: #6b7280;
-            text-decoration: none;
-            padding: 10px 12px;
-            font-size: 13px;
-        }
-
-        .schedule-table-wrapper {
-            overflow-x: auto;
-            border-radius: 8px;
-            border: 1px solid #e5e7eb;
-        }
-
-        .schedule-table {
-            width: 100%;
-            border-collapse: collapse;
-            min-width: 900px;
-        }
-
-        .schedule-table thead {
-            background: #263b60;
-            color: white;
-        }
-
-        .schedule-table th {
-            padding: 14px 12px;
-            font-size: 12px;
-            font-weight: bold;
-            text-align: left;
-            white-space: nowrap;
-        }
-
-        .schedule-table td {
-            padding: 13px 12px;
-            font-size: 13px;
-            color: #374151;
-            border-bottom: 1px solid #e5e7eb;
-        }
-
-        .schedule-table tbody tr:hover {
-            background: #f8fafc;
-        }
-
-        .schedule-table tbody tr:last-child td {
-            border-bottom: none;
-        }
-
-        .schedule-actions {
-            display: flex;
-            gap: 6px;
-            align-items: center;
-        }
-
-        .btn-detail,
-        .btn-edit,
-        .btn-delete {
-            padding: 7px 10px;
-            border: none;
-            border-radius: 5px;
-            font-size: 11px;
-            font-weight: bold;
-            text-decoration: none;
-            cursor: pointer;
-        }
-
-        .btn-detail {
-            background: #dbeafe;
-            color: #1d4ed8;
-        }
-
-        .btn-edit {
-            background: #fef3c7;
-            color: #92400e;
-        }
-
-        .btn-delete {
-            background: #fee2e2;
-            color: #b91c1c;
-        }
-
-        .btn-detail:hover {
-            background: #bfdbfe;
-        }
-
-        .btn-edit:hover {
-            background: #fde68a;
-        }
-
-        .btn-delete:hover {
-            background: #fecaca;
-        }
-
-        .schedule-alert {
-            padding: 12px 15px;
-            border-radius: 7px;
-            margin-top: 18px;
-            font-size: 13px;
-        }
-
-        .alert-success {
-            background: #d1fae5;
-            color: #065f46;
-        }
-
-        .alert-error {
-            background: #fee2e2;
-            color: #991b1b;
-        }
-
-        .schedule-empty {
-            text-align: center !important;
-            padding: 35px !important;
-            color: #9ca3af !important;
-        }
-
-        .schedule-pagination {
-            margin-top: 22px;
-        }
-
-        @media (max-width: 640px) {
-            .schedule-container {
-                padding: 20px 12px;
-            }
-
-            .schedule-card {
-                padding: 18px;
-            }
-
-            .schedule-header {
-                align-items: flex-start;
-                flex-direction: column;
-            }
-
-            .schedule-search {
-                flex-direction: column;
-            }
-
-            .schedule-search input {
-                width: 100%;
-            }
-        }
-    </style>
-
-    <div class="schedule-container">
-        <div class="schedule-card">
-
-            <div class="schedule-header flex justify-between items-center gap-4 flex-wrap">
-                <div>
-                    <h1 class="schedule-title">Kelola Jadwal Pelajaran</h1>
-                    <p class="schedule-description">
+    <div class="py-8">
+        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+            <div class="bg-white overflow-hidden shadow-sm sm:rounded-xl p-8">
+                
+                {{-- Judul & Deskripsi --}}
+                <div class="mb-6">
+                    <h1 class="text-2xl font-bold text-[#1E325C]">Data Jadwal Pelajaran</h1>
+                    <p class="text-sm text-gray-500 mt-1">
                         Kelola informasi jadwal pelajaran, guru, kelas, dan ruangan.
                     </p>
                 </div>
 
-                <div class="flex gap-2 flex-wrap">
-                    <a href="{{ route('admin.dashboard') }}" class="schedule-button btn-back">
-                        Kembali
-                    </a>
+                @if(session('success'))
+                    <div class="mb-4 p-4 bg-green-100 border border-green-300 text-green-800 rounded-lg text-sm">
+                        {{ session('success') }}
+                    </div>
+                @endif
 
-                    <a href="{{ route('admin.schedules.create') }}" class="schedule-button btn-add">
-                        + Tambah Jadwal
-                    </a>
+                {{-- Baris Pencarian & Tombol Aksi --}}
+                <div class="flex flex-col md:flex-row justify-between items-center gap-4 mb-6">
+                    <form action="{{ route('admin.schedules.index') }}" method="GET" class="flex items-center gap-2 w-full md:w-auto">
+                        <input 
+                            type="text" 
+                            name="search" 
+                            value="{{ request('search') }}" 
+                            placeholder="Cari kelas, mata pelajaran, atau guru..." 
+                            class="w-full md:w-80 rounded-lg border-gray-300 shadow-sm focus:border-blue-600 focus:ring-blue-600 text-sm py-2.5 px-4"
+                        >
+                        <button type="submit" class="bg-[#21467A] hover:bg-[#19355c] text-white font-medium text-sm px-5 py-2.5 rounded-lg transition">
+                            Cari
+                        </button>
+                        @if(request('search'))
+                            <a href="{{ route('admin.schedules.index') }}" class="text-sm text-gray-500 hover:text-gray-700 px-2">
+                                Reset
+                            </a>
+                        @endif
+                    </form>
+
+                    <div class="flex items-center gap-2.5 w-full md:w-auto justify-end">
+                        <a href="{{ route('dashboard') }}" class="bg-[#6B7280] hover:bg-[#4B5563] text-white font-medium text-sm px-4 py-2.5 rounded-lg transition">
+                            Kembali
+                        </a>
+                        <a href="{{ route('admin.schedules.create') }}" class="bg-[#15803D] hover:bg-[#166534] text-white font-medium text-sm px-4 py-2.5 rounded-lg transition">
+                            + Tambah Jadwal
+                        </a>
+                    </div>
                 </div>
-            </div>
 
-            @if(session('success'))
-                <div class="schedule-alert alert-success">
-                    {{ session('success') }}
-                </div>
-            @endif
-
-            @if($errors->any())
-                <div class="schedule-alert alert-error">
-                    {{ $errors->first() }}
-                </div>
-            @endif
-
-            <form action="{{ route('admin.schedules.index') }}" method="GET" class="schedule-search">
-                <input
-                    type="text"
-                    name="search"
-                    placeholder="Cari kelas, mata pelajaran, atau guru..."
-                    value="{{ request('search') }}"
-                >
-
-                <button type="submit" class="btn-search">Cari</button>
-
-                <a href="{{ route('admin.schedules.index') }}" class="btn-reset">
-                    Reset
-                </a>
-            </form>
-
-            <div class="schedule-table-wrapper">
-                <table class="schedule-table">
-                    <thead>
-                        <tr>
-                            <th>No</th>
-                            <th>Kelas</th>
-                            <th>Mata Pelajaran</th>
-                            <th>Guru</th>
-                            <th>Hari</th>
-                            <th>Waktu</th>
-                            <th>Ruangan</th>
-                            <th>Aksi</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                        @forelse($schedules as $schedule)
+                {{-- Tabel Data --}}
+                <div class="overflow-x-auto border border-gray-200 rounded-lg">
+                    <table class="min-w-full divide-y divide-gray-200 text-sm text-left">
+                        <thead class="bg-[#1E325C] text-white">
                             <tr>
-                                <td>{{ $schedules->firstItem() + $loop->index }}</td>
-                                <td>{{ $schedule->schoolClass->class_name }}</td>
-                                <td>{{ $schedule->subject->name }}</td>
-                                <td>{{ $schedule->teacher->name }}</td>
-                                <td>{{ $schedule->day }}</td>
-                                <td>
-                                    {{ substr($schedule->start_time, 0, 5) }}
-                                    -
-                                    {{ substr($schedule->end_time, 0, 5) }}
-                                </td>
-                                <td>{{ $schedule->room ?? '-' }}</td>
-                                <td>
-                                    <div class="schedule-actions">
-                                        <a href="{{ route('admin.schedules.show', $schedule->id) }}"
-                                            class="btn-detail">
-                                            Detail
-                                        </a>
-
-                                        <a href="{{ route('admin.schedules.edit', $schedule->id) }}"
-                                            class="btn-edit">
-                                            Edit
-                                        </a>
-
-                                        <form action="{{ route('admin.schedules.destroy', $schedule->id) }}"
-                                            method="POST"
-                                            onsubmit="return confirm('Yakin ingin menghapus jadwal ini?')">
-                                            @csrf
-                                            @method('DELETE')
-
-                                            <button type="submit" class="btn-delete">
-                                                Hapus
-                                            </button>
-                                        </form>
-                                    </div>
-                                </td>
+                                <th class="px-5 py-3.5 font-semibold w-16">No</th>
+                                <th class="px-5 py-3.5 font-semibold">Kelas</th>
+                                <th class="px-5 py-3.5 font-semibold">Mata Pelajaran</th>
+                                <th class="px-5 py-3.5 font-semibold">Guru</th>
+                                <th class="px-5 py-3.5 font-semibold">Hari</th>
+                                <th class="px-5 py-3.5 font-semibold">Waktu</th>
+                                <th class="px-5 py-3.5 font-semibold">Ruangan</th>
+                                <th class="px-5 py-3.5 font-semibold w-64">Aksi</th>
                             </tr>
-                        @empty
-                            <tr>
-                                <td colspan="8" class="schedule-empty">
-                                    Belum ada data jadwal pelajaran.
-                                </td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
+                        </thead>
+                        <tbody class="divide-y divide-gray-200 bg-white">
+                            @forelse($schedules as $schedule)
+                                <tr class="hover:bg-gray-50 transition">
+                                    <td class="px-5 py-4 text-gray-700">{{ $loop->iteration }}</td>
+                                    <td class="px-5 py-4">
+                                        <span class="bg-blue-50 text-[#1E325C] font-semibold px-2.5 py-1 rounded text-xs">
+                                            {{ $schedule->class }}
+                                        </span>
+                                    </td>
+                                    <td class="px-5 py-4 font-semibold text-[#1E325C]">{{ $schedule->subject->name ?? '-' }}</td>
+                                    <td class="px-5 py-4 text-gray-600">{{ $schedule->teacher->name ?? '-' }}</td>
+                                    <td class="px-5 py-4 text-gray-600">{{ $schedule->day }}</td>
+                                    <td class="px-5 py-4 text-gray-600">{{ $schedule->start_time }} - {{ $schedule->end_time }}</td>
+                                    <td class="px-5 py-4 text-gray-600">{{ $schedule->room }}</td>
+                                    <td class="px-5 py-4">
+                                        <div class="flex items-center gap-2">
+                                            <a href="{{ route('admin.schedules.show', $schedule->id) }}" class="bg-[#215393] hover:bg-[#193f70] text-white font-medium text-xs px-3.5 py-2 rounded-md transition">
+                                                Detail
+                                            </a>
+                                            <a href="{{ route('admin.schedules.edit', $schedule->id) }}" class="bg-[#EAB308] hover:bg-[#CA8A04] text-white font-medium text-xs px-3.5 py-2 rounded-md transition">
+                                                Edit
+                                            </a>
+                                            <form action="{{ route('admin.schedules.destroy', $schedule->id) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus jadwal ini?');">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="bg-[#DC2626] hover:bg-[#B91C1C] text-white font-medium text-xs px-3.5 py-2 rounded-md transition">
+                                                    Hapus
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="8" class="px-5 py-8 text-center text-gray-500">
+                                        Belum ada data jadwal pelajaran.
+                                    </td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
 
-            <div class="schedule-pagination">
-                {{ $schedules->links() }}
             </div>
-
         </div>
     </div>
 </x-app-layout>

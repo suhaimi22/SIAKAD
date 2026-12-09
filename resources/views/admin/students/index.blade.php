@@ -1,291 +1,116 @@
-
 <x-app-layout>
     <x-slot name="header">
         <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            Kelola Data Murid
+            {{ __('Kelola Data Murid') }}
         </h2>
     </x-slot>
 
-    <style>
-        .student-container {
-            max-width: 1100px;
-            margin: 32px auto 0;
-            padding: 25px;
-            background: white;
-            border-radius: 10px;
-            font-size: 14px;
-            color: #333;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-        }
-
-        .student-title {
-            font-size: 24px;
-            font-weight: bold;
-            color: #263b60;
-            margin-bottom: 8px;
-        }
-
-        .student-description {
-            color: #666;
-            font-size: 14px;
-            margin-bottom: 25px;
-        }
-
-        .student-toolbar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
-            gap: 12px;
-        }
-
-        .student-table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-
-        .student-table th {
-            background: #263b60;
-            color: white;
-            padding: 13px 12px;
-            text-align: center;
-            font-size: 14px;
-            font-weight: bold;
-            border: 1px solid #263b60;
-        }
-
-        .student-table td {
-            padding: 12px;
-            text-align: center;
-            border: 1px solid #ddd;
-            font-size: 14px;
-            color: #444;
-        }
-
-        .student-toolbar-actions {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .btn-back {
-            background: #6c757d;
-        }
-
-        .btn-back:hover {
-            background: #5a6268;
-        }
-
-        .student-table tbody tr:nth-child(even) {
-            background: #f8fafc;
-        }
-
-        .student-table tbody tr:hover {
-            background: #eef3f9;
-        }
-
-        .student-actions {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 7px;
-        }
-
-        .student-btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            line-height: 1;
-            box-sizing: border-box;
-            padding: 11px 18px;
-            border: none;
-            border-radius: 6px;
-            color: white;
-            text-decoration: none;
-            font-size: 13px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: 0.2s;
-        }
-
-        .student-toolbar-actions .student-btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            height: 42px;
-            padding: 0 18px;
-            box-sizing: border-box;
-            line-height: 1;
-            text-align: center;
-        }
-
-        .btn-add {
-            background: #198754;
-            padding: 11px 18px;
-            font-size: 14px;
-        }
-
-        .btn-add:hover {
-            background: #146c43;
-        }
-
-        .btn-detail {
-            background: #2563eb;
-        }
-
-        .btn-detail:hover {
-            background: #1d4ed8;
-        }
-
-        .btn-edit {
-            background: #e0a800;
-        }
-
-        .btn-edit:hover {
-            background: #c69500;
-        }
-
-        .btn-delete {
-            background: #dc3545;
-        }
-
-        .btn-delete:hover {
-            background: #bb2d3b;
-        }
-
-        .student-alert {
-            padding: 12px 15px;
-            margin-bottom: 18px;
-            border-radius: 6px;
-            background: #d1e7dd;
-            color: #0f5132;
-            font-size: 14px;
-        }
-
-        .student-empty {
-            padding: 20px !important;
-            color: #777 !important;
-        }
-
-        @media (max-width: 768px) {
-            .student-container {
-                margin: 20px 15px 0;
-                padding: 18px;
-            }
-
-            .student-toolbar {
-                align-items: flex-start;
-                flex-direction: column;
-            }
-
-            .student-actions {
-                flex-wrap: wrap;
-            }
-        }
-    </style>
-
-    <div class="py-6">
-        <div class="student-container">
-
-            <h2 class="student-title">Data Murid</h2>
-
-            <p class="student-description">
-                Kelola data identitas dan akademik murid dalam sistem informasi akademik.
-            </p>
-
-            @if (session('success'))
-                <div class="student-alert">
-                    {{ session('success') }}
+    <div class="py-8">
+        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+            <div class="bg-white overflow-hidden shadow-sm sm:rounded-xl p-8">
+                
+                {{-- Judul & Deskripsi --}}
+                <div class="mb-6">
+                    <h1 class="text-2xl font-bold text-[#1E325C]">Data Murid</h1>
+                    <p class="text-sm text-gray-500 mt-1">
+                        Kelola data identitas dan akademik murid dalam sistem informasi akademik.
+                    </p>
                 </div>
-            @endif
 
-            <div class="student-toolbar">
-                <h3 style="font-size: 17px; font-weight: bold; color: #263b60;">
-                    Daftar Data Murid
-                </h3>
+                {{-- Alert Sukses (Opsional) --}}
+                @if(session('success'))
+                    <div class="mb-4 p-4 bg-green-100 border border-green-300 text-green-800 rounded-lg text-sm">
+                        {{ session('success') }}
+                    </div>
+                @endif
 
-                <div class="student-toolbar-actions">
-                    <a href="{{ route('admin.dashboard') }}"
-                        class="student-btn btn-back">
-                        Kembali
-                    </a>
+                {{-- Baris Pencarian & Tombol Aksi --}}
+                <div class="flex flex-col md:flex-row justify-between items-center gap-4 mb-6">
+                    {{-- Form Pencarian --}}
+                    <form action="{{ route('admin.students.index') }}" method="GET" class="flex items-center gap-2 w-full md:w-auto">
+                        <input 
+                            type="text" 
+                            name="search" 
+                            value="{{ request('search') }}" 
+                            placeholder="Cari NIS atau nama murid..." 
+                            class="w-full md:w-80 rounded-lg border-gray-300 shadow-sm focus:border-blue-600 focus:ring-blue-600 text-sm py-2.5 px-4"
+                        >
+                        <button type="submit" class="bg-[#21467A] hover:bg-[#19355c] text-white font-medium text-sm px-5 py-2.5 rounded-lg transition">
+                            Cari
+                        </button>
+                        @if(request('search'))
+                            <a href="{{ route('admin.students.index') }}" class="text-sm text-gray-500 hover:text-gray-700 px-2">
+                                Reset
+                            </a>
+                        @endif
+                    </form>
 
-                    <a href="{{ route('admin.students.create') }}"
-                        class="student-btn btn-add">
-                        + Tambah Murid
-                    </a>
+                    {{-- Tombol Kembali & Tambah --}}
+                    <div class="flex items-center gap-2.5 w-full md:w-auto justify-end">
+                        <a href="{{ route('dashboard') }}" class="bg-[#6B7280] hover:bg-[#4B5563] text-white font-medium text-sm px-4 py-2.5 rounded-lg transition">
+                            Kembali
+                        </a>
+                        <a href="{{ route('admin.students.create') }}" class="bg-[#15803D] hover:bg-[#166534] text-white font-medium text-sm px-4 py-2.5 rounded-lg transition">
+                            + Tambah Murid
+                        </a>
+                    </div>
                 </div>
-            </div>
 
-            <div style="overflow-x: auto;">
-                <table class="student-table">
-                    <thead>
-                        <tr>
-                            <th>No</th>
-                            <th>NIS</th>
-                            <th>Nama Murid</th>
-                            <th>Jenis Kelamin</th>
-                            <th>Kelas</th>
-                            <th>Aksi</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                        @forelse ($students as $student)
+                {{-- Tabel Data --}}
+                <div class="overflow-x-auto border border-gray-200 rounded-lg">
+                    <table class="min-w-full divide-y divide-gray-200 text-sm text-left">
+                        <thead class="bg-[#1E325C] text-white">
                             <tr>
-                                <td>{{ $loop->iteration }}</td>
-
-                                <td>{{ $student->nis }}</td>
-
-                                <td>{{ $student->name }}</td>
-
-                                <td>
-                                    {{ $student->gender === 'L' ? 'Laki-laki' : 'Perempuan' }}
-                                </td>
-
-                                <td>
-                                    {{ $student->schoolClass?->class_name ?? '-' }}
-                                </td>
-
-                                <td>
-                                    <div class="student-actions">
-
-                                        <a href="{{ route('admin.students.show', $student->id) }}"
-                                           class="student-btn btn-detail">
-                                            Detail
-                                        </a>
-
-                                        <a href="{{ route('admin.students.edit', $student->id) }}"
-                                           class="student-btn btn-edit">
-                                            Edit
-                                        </a>
-
-                                        <form action="{{ route('admin.students.destroy', $student->id) }}"
-                                              method="POST"
-                                              onsubmit="return confirm('Yakin ingin menghapus data murid ini?')">
-                                            @csrf
-                                            @method('DELETE')
-
-                                            <button type="submit" class="student-btn btn-delete">
-                                                Hapus
-                                            </button>
-                                        </form>
-
-                                    </div>
-                                </td>
+                                <th class="px-5 py-3.5 font-semibold w-16">No</th>
+                                <th class="px-5 py-3.5 font-semibold">NIS</th>
+                                <th class="px-5 py-3.5 font-semibold">Nama Murid</th>
+                                <th class="px-5 py-3.5 font-semibold">Jenis Kelamin</th>
+                                <th class="px-5 py-3.5 font-semibold">Kelas</th>
+                                <th class="px-5 py-3.5 font-semibold w-64">Aksi</th>
                             </tr>
-                        @empty
-                            <tr>
-                                <td colspan="6" class="student-empty">
-                                    Belum ada data murid.
-                                </td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody class="divide-y divide-gray-200 bg-white">
+                            @forelse($students as $index => $student)
+                                <tr class="hover:bg-gray-50 transition">
+                                    <td class="px-5 py-4 text-gray-700">{{ $loop->iteration }}</td>
+                                    <td class="px-5 py-4">
+                                        <span class="bg-blue-50 text-[#1E325C] font-semibold px-2.5 py-1 rounded text-xs">
+                                            {{ $student->nis }}
+                                        </span>
+                                    </td>
+                                    <td class="px-5 py-4 font-semibold text-[#1E325C]">{{ $student->name }}</td>
+                                    <td class="px-5 py-4 text-gray-600">{{ $student->gender }}</td>
+                                    <td class="px-5 py-4 text-gray-600">{{ $student->class ?? '-' }}</td>
+                                    <td class="px-5 py-4">
+                                        <div class="flex items-center gap-2">
+                                            <a href="{{ route('admin.students.show', $student->id) }}" class="bg-[#215393] hover:bg-[#193f70] text-white font-medium text-xs px-3.5 py-2 rounded-md transition">
+                                                Detail
+                                            </a>
+                                            <a href="{{ route('admin.students.edit', $student->id) }}" class="bg-[#EAB308] hover:bg-[#CA8A04] text-white font-medium text-xs px-3.5 py-2 rounded-md transition">
+                                                Edit
+                                            </a>
+                                            <form action="{{ route('admin.students.destroy', $student->id) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus data murid ini?');">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="bg-[#DC2626] hover:bg-[#B91C1C] text-white font-medium text-xs px-3.5 py-2 rounded-md transition">
+                                                    Hapus
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="6" class="px-5 py-8 text-center text-gray-500">
+                                        Belum ada data murid.
+                                    </td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+
             </div>
-
         </div>
     </div>
 </x-app-layout>
