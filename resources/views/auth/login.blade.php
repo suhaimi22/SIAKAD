@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>Masuk - SIAKAD Sekolah</title>
+    <title>Masuk - SMA Negeri 1 Sukamara</title>
 
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=inter:400,500,600,700,800&display=swap" rel="stylesheet" />
@@ -14,158 +14,163 @@
 
     <style>
         body { font-family: 'Inter', ui-sans-serif, system-ui, sans-serif; }
-        .bg-grid {
-            background-image:
-                linear-gradient(to right, rgb(203 213 225 / .45) 1px, transparent 1px),
-                linear-gradient(to bottom, rgb(203 213 225 / .45) 1px, transparent 1px);
-            background-size: 35px 35px;
+
+        /* Foto sekolah. Simpan di: public/images/bg_sekolah.jpeg
+           Kalau gerbang kurang pas, ubah "center" jadi mis. "60% center" */
+        .login-bg {
+            background-image: url('{{ asset("images/bg_sekolah.jpeg") }}');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
         }
     </style>
 </head>
 
-<body class="min-h-screen flex flex-col bg-slate-50 text-slate-800 antialiased">
+<body class="antialiased text-slate-800">
 
-    {{-- ================= HEADER ================= --}}
-    <header class="bg-white/80 backdrop-blur border-b border-slate-200 relative z-10">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-[75px] flex items-center justify-between">
-            <div class="flex items-center gap-3">
-                {{-- Ganti dengan <img src="{{ asset('images/logo.png') }}" class="h-10"> jika punya logo sendiri --}}
-                <svg class="h-10 w-10 text-slate-800" viewBox="0 0 40 40" fill="none">
-                    <path d="M20 3 6 8v11c0 9 6 15 14 18 8-3 14-9 14-18V8L20 3Z" fill="#1e3a8a" stroke="#1e293b" stroke-width="2"/>
-                    <path d="M12 16h7v10h-7zM21 16h7v10h-7z" fill="#fff"/>
-                </svg>
-                <div class="leading-tight">
-                    <div class="font-bold text-[17px] text-slate-900">SIAKAD SEKOLAH</div>
-                    <div class="text-[13px] text-slate-500">Sistem Informasi Akademik</div>
+    {{-- Bentuk lengkung pemotong panel kiri (hanya dipakai di layar besar) --}}
+    <svg width="0" height="0" class="absolute" aria-hidden="true">
+        <defs>
+            <clipPath id="leftClip" clipPathUnits="objectBoundingBox">
+                <path d="M0,0 H0.36 C0.30,0.28 0.37,0.7 0.46,1 H0 Z"/>
+            </clipPath>
+        </defs>
+    </svg>
+
+    <div class="login-bg relative min-h-screen overflow-hidden">
+
+        {{-- Panel kiri berkaca buram dengan tepi lengkung --}}
+        <div class="hidden lg:block absolute inset-0 bg-white/75 backdrop-blur-md" style="clip-path: url(#leftClip)"></div>
+
+        {{-- Garis lengkung biru + emas --}}
+        <svg class="hidden lg:block pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M36,0 C30,28 37,70 46,100" fill="none" stroke="#ffffff" stroke-opacity=".45" stroke-width="44" vector-effect="non-scaling-stroke"/>
+            <path d="M36.6,0 C30.6,28 37.6,70 46.6,100" fill="none" stroke="#1e3a8a" stroke-width="18" vector-effect="non-scaling-stroke"/>
+            <path d="M38,0 C32,28 39,70 48,100" fill="none" stroke="#d6b25e" stroke-width="3" vector-effect="non-scaling-stroke"/>
+        </svg>
+
+        <div class="relative z-10 flex min-h-screen flex-col lg:flex-row">
+
+            {{-- ============ KIRI: branding ============ --}}
+            <section class="flex flex-col justify-between gap-10 bg-white/80 p-6 backdrop-blur-md sm:p-10 lg:w-[42%] lg:bg-transparent lg:p-14 lg:backdrop-blur-none">
+
+                <div class="flex items-center gap-4">
+                    {{-- Ganti dengan <img src="{{ asset('images/logo.png') }}" class="h-[78px] w-[78px]"> jika punya logo sendiri --}}
+                    <svg class="h-[78px] w-[78px] shrink-0" viewBox="0 0 80 80" fill="none">
+                        <circle cx="40" cy="40" r="38" fill="#1e3a8a" stroke="#c9a24b" stroke-width="3"/>
+                        <circle cx="40" cy="40" r="28" fill="#fff"/>
+                        <path d="M40 17 24 24.5l16 7.5 16-7.5L40 17Z" fill="#1e3a8a"/>
+                        <path d="M31 28.5v5c0 2 4 4 9 4s9-2 9-4v-5l-9 4-9-4Z" fill="#12306e"/>
+                        <path d="M28 41c4-2 8-2 12 0 4-2 8-2 12 0v12c-4-2-8-2-12 0-4-2-8-2-12 0V41Z" fill="#dbe6ff" stroke="#1e3a8a" stroke-width="1.6"/>
+                    </svg>
+                    <div class="leading-tight">
+                        <div class="text-xl font-extrabold text-slate-900 sm:text-2xl">SMA NEGERI 1 SUKAMARA</div>
+                        <div class="mt-0.5 text-sm text-slate-600">SIAKAD &bull; Portal Akademik Terpadu</div>
+                    </div>
                 </div>
-            </div>
 
-            <div class="hidden sm:flex items-center gap-6 text-sm">
-                <span class="px-3 py-1.5 rounded-full border border-slate-300 bg-white font-medium text-slate-800">
-                    Tahun Ajaran: 2026/2027 &bull; Ganjil
-                </span>
-                <a href="#" class="text-slate-500 hover:text-slate-900">Bantuan</a>
-            </div>
-        </div>
-    </header>
-
-    {{-- ================= MAIN ================= --}}
-    <main class="flex-1 relative overflow-hidden flex items-center justify-center px-4 py-10">
-
-        {{-- Dekorasi latar --}}
-        <div class="pointer-events-none absolute -top-24 -right-24 w-[420px] h-[420px] hidden md:block">
-            <div class="absolute inset-0 rounded-full border border-slate-200 overflow-hidden">
-                <div class="absolute inset-0 bg-grid"></div>
-            </div>
-        </div>
-        <div class="pointer-events-none absolute -bottom-40 -left-32 w-[520px] h-[520px] rounded-full border border-slate-200 hidden md:block"></div>
-
-        {{-- Gambar gedung (opsional): taruh file di public/images/gedung.png --}}
-        <img src="{{ asset('images/gedung.png') }}" alt=""
-             class="pointer-events-none absolute bottom-0 left-0 w-[420px] opacity-40 hidden lg:block"
-             onerror="this.style.display='none'">
-
-        {{-- ============ CARD ============ --}}
-        <div class="relative w-full max-w-4xl bg-white rounded-2xl shadow-[0_20px_50px_-12px_rgba(15,23,42,.18)] border border-slate-200 overflow-hidden grid md:grid-cols-2">
-
-            {{-- Panel kiri: branding --}}
-            <div class="hidden md:flex flex-col justify-center p-10 bg-gradient-to-br from-white to-blue-50/60 relative">
-                <div class="pointer-events-none absolute -top-12 right-0 w-40 h-40 rounded-full border border-slate-200"></div>
-                <div class="pointer-events-none absolute -bottom-16 right-10 w-44 h-44 rounded-full border border-slate-200"></div>
-
-                <div class="relative">
-                    <div class="h-[72px] w-[72px] rounded-full bg-white shadow-md border border-slate-200 flex items-center justify-center mb-8">
-                        <svg class="h-10 w-10" viewBox="0 0 40 40" fill="none">
-                            <path d="M20 8 5 15l15 7 15-7-15-7Z" fill="#1d4ed8"/>
-                            <path d="M11 19v6c0 2 4 4 9 4s9-2 9-4v-6l-9 4-9-4Z" fill="#1e3a8a"/>
-                            <path d="M8 29h24v3H8z" fill="#d6b98a"/>
-                        </svg>
-                    </div>
-
-                    <h1 class="text-[34px] font-extrabold tracking-tight text-slate-900 leading-tight">SIAKAD Sekolah</h1>
-                    <p class="mt-1 text-slate-500">Portal Akademik Terpadu</p>
-
-                    <h2 class="mt-8 font-semibold text-slate-900">Selamat Datang di SIAKAD</h2>
-                    <p class="mt-1 text-sm text-slate-600">Sistem Informasi Akademik Terpadu Sekolah</p>
+                <div>
+                    <p class="text-2xl font-light text-slate-700">Selamat Datang</p>
+                    <h1 class="mt-1 text-4xl font-extrabold leading-tight text-[#0f1f3d] sm:text-5xl">
+                        Portal Akademik<br>Terpadu (SIAKAD)
+                    </h1>
+                    <p class="mt-4 max-w-md text-lg leading-snug text-slate-700">
+                        Akses informasi akademik, nilai, presensi, dan administrasi sekolah dalam satu platform.
+                    </p>
                 </div>
-            </div>
 
-            {{-- Panel kanan: form login --}}
-            <div class="p-8 sm:p-10" x-data="{ show: false }">
+                
+            </section>
 
-                <h2 class="text-2xl font-bold text-slate-900">Masuk Akun</h2>
-                <p class="text-sm text-slate-500 mt-1">Silakan masukkan email dan password untuk melanjutkan</p>
+            {{-- ============ KANAN: form login ============ --}}
+            <section class="flex items-center justify-center px-4 py-10 sm:px-8 lg:ml-auto lg:w-[38%] lg:py-10 lg:pl-0 lg:pr-14">
+                <div class="w-full max-w-md rounded-3xl border border-white/70 bg-white/75 p-7 shadow-[0_20px_50px_-12px_rgba(15,23,42,.35)] backdrop-blur-xl sm:p-8"
+                     x-data="{ show: false }">
 
-                <!-- Session Status -->
-                <x-auth-session-status class="mt-4" :status="session('status')" />
-
-                <form method="POST" action="{{ route('login') }}" class="mt-6">
-                    @csrf
-
-                    <!-- Email Address -->
-                    <div>
-                        <label for="email" class="block text-sm font-medium text-slate-800">Email</label>
-                        <div class="relative mt-1.5">
-                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400">
-                                <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7l9 6 9-6M4 5h16a1 1 0 011 1v12a1 1 0 01-1 1H4a1 1 0 01-1-1V6a1 1 0 011-1z"/></svg>
-                            </span>
-                            <input id="email" type="email" name="email" value="{{ old('email') }}"
-                                required autofocus autocomplete="username" placeholder="nama@siakad.com"
-                                class="block w-full rounded-lg border-slate-300 bg-white pl-10 py-2.5 text-sm shadow-sm focus:border-slate-900 focus:ring-slate-900" />
+                    <div class="flex items-start justify-between gap-3">
+                        <div>
+                            <h2 class="text-2xl font-extrabold uppercase tracking-tight text-[#14307a]">Masuk Akun</h2>
+                            <div class="mt-1.5 h-1 w-12 rounded-full bg-[#d6b25e]"></div>
                         </div>
-                        <x-input-error :messages="$errors->get('email')" class="mt-2" />
+                        <span class="rounded-full border border-slate-300 bg-white/70 px-3 py-1 text-[11px] text-slate-600">
+                            Admin &amp; Guru &bull; Portal Resmi
+                        </span>
                     </div>
 
-                    <!-- Password -->
-                    <div class="mt-5">
-                        <label for="password" class="block text-sm font-medium text-slate-800">Password</label>
-                        <div class="relative mt-1.5">
-                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400">
-                                <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path stroke-linecap="round" d="M8 11V8a4 4 0 118 0v3"/></svg>
-                            </span>
-                            <input id="password" :type="show ? 'text' : 'password'" name="password"
-                                required autocomplete="current-password" placeholder="Masukkan password"
-                                class="block w-full rounded-lg border-slate-300 bg-white pl-10 pr-11 py-2.5 text-sm shadow-sm focus:border-slate-900 focus:ring-slate-900" />
-                            <button type="button" @click="show = !show"
-                                class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-700"
-                                aria-label="Tampilkan atau sembunyikan password">
-                                <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
-                            </button>
+                    <!-- Session Status -->
+                    <x-auth-session-status class="mt-4" :status="session('status')" />
+
+                    <form method="POST" action="{{ route('login') }}" class="mt-6">
+                        @csrf
+
+                        <!-- Email-->
+                        <div>
+                            <label for="email" class="block text-sm font-medium text-slate-800">Email</label>
+                            <div class="relative mt-1.5">
+                                <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-blue-800">
+                                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor"><path d="M3 5h18a1 1 0 0 1 1 1v.4l-10 6.2L2 6.4V6a1 1 0 0 1 1-1Zm19 3.7V18a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8.7l10 6.2 10-6.2Z"/></svg>
+                                </span>
+                                <input id="email" type="text" name="email" value="{{ old('email') }}"
+                                    required autofocus autocomplete="username" placeholder="nama@siakad.com"
+                                    class="block w-full rounded-full border-slate-200 bg-white py-3 pl-12 pr-4 text-sm shadow-md focus:border-blue-800 focus:ring-blue-800" />
+                            </div>
+                            <x-input-error :messages="$errors->get('email')" class="mt-2" />
                         </div>
-                        <x-input-error :messages="$errors->get('password')" class="mt-2" />
-                    </div>
 
-                    <!-- Remember Me + Forgot -->
-                    <div class="mt-5 flex items-center justify-between">
-                        <label for="remember_me" class="inline-flex items-center">
-                            <input id="remember_me" type="checkbox" name="remember"
-                                class="rounded border-slate-300 text-slate-900 shadow-sm focus:ring-slate-900">
-                            <span class="ms-2 text-sm text-slate-700">{{ __('Remember me') }}</span>
-                        </label>
+                        <!-- kata Sandi -->
+                        <div class="mt-5">
+                            <label for="password" class="block text-sm font-medium text-slate-800">Kata Sandi</label>
+                            <div class="relative mt-1.5">
+                                <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-blue-800">
+                                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5Zm-3 8V7a3 3 0 1 1 6 0v3H9Z"/></svg>
+                                </span>
+                                <input id="password" :type="show ? 'text' : 'password'" name="password"
+                                    required autocomplete="current-password" placeholder="Masukkan password"
+                                    class="block w-full rounded-full border-slate-200 bg-white py-3 pl-12 pr-12 text-sm shadow-md focus:border-blue-800 focus:ring-blue-800" />
+                                <button type="button" @click="show = !show"
+                                    class="absolute inset-y-0 right-0 flex items-center pr-4 text-slate-500 hover:text-slate-800"
+                                    aria-label="Tampilkan atau sembunyikan password">
+                                    <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>
+                                </button>
+                            </div>
+                            <x-input-error :messages="$errors->get('password')" class="mt-2" />
+                        </div>
 
-                        @if (Route::has('password.request'))
-                            <a class="text-sm text-blue-800 hover:underline rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-slate-900"
-                               href="{{ route('password.request') }}">
-                                {{ __('Forgot your password?') }}
-                            </a>
-                        @endif
-                    </div>
+                        <!-- Ingat saya + Lupa password -->
+                        <div class="mt-5 flex items-center justify-between">
+                            <label for="remember_me" class="inline-flex items-center">
+                                <input id="remember_me" type="checkbox" name="remember"
+                                    class="rounded border-slate-300 text-blue-800 shadow-sm focus:ring-blue-800">
+                                <span class="ms-2 text-sm text-slate-700">Ingat Saya</span>
+                            </label>
 
-                    <!-- Submit -->
-                    <button type="submit"
-                        class="mt-6 w-full inline-flex items-center justify-center gap-2 rounded-lg bg-slate-900 px-4 py-3 text-sm font-semibold text-white hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-slate-900 transition">
-                        LOG IN / MASUK
-                        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></svg>
-                    </button>
-                </form>
-            </div>
+                            @if (Route::has('password.request'))
+                                <a class="rounded-md text-sm font-medium text-blue-800 hover:underline focus:outline-none focus:ring-2 focus:ring-blue-800"
+                                   href="{{ route('password.request') }}">
+                                    Lupa Password?
+                                </a>
+                            @endif
+                        </div>
+
+                        <!-- Submit -->
+                        <button type="submit"
+                            class="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-b from-[#2459b8] to-[#0f3a7d] px-4 py-3.5 text-sm font-bold uppercase tracking-wide text-white shadow-lg ring-2 ring-[#e0c07a]/80 transition hover:brightness-110 focus:outline-none focus:ring-offset-2 focus:ring-[#d6b25e]">
+                            Masuk
+                            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></svg>
+                        </button>
+                    </form>
+
+                    <p class="mt-5 text-center text-sm text-slate-600">
+                        Belum punya akun?
+                        <a href="#" class="font-medium text-blue-800 hover:underline">Hubungi Admin Sekolah</a>
+                    </p>
+                    <p class="mt-2 text-center text-sm">
+                        <a href="#" class="font-medium text-blue-800 hover:underline">Bantuan &amp; Kontak</a>
+                    </p>
+                </div>
+            </section>
         </div>
-    </main>
-
-    {{-- ================= FOOTER ================= --}}
-    <footer class="border-t border-slate-200 bg-white/80 py-4 text-center text-sm text-slate-500">
-        &copy; {{ date('Y') }} SIAKAD Sekolah &bull; Sistem Informasi Akademik &bull; Hak Cipta Dilindungi
-    </footer>
+    </div>
 
 </body>
 </html>
