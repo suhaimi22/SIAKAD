@@ -17,11 +17,46 @@
 
         /* Foto sekolah. Simpan di: public/images/bg_sekolah.jpeg
            Kalau gerbang kurang pas, ubah "center" jadi mis. "60% center" */
-        .login-bg {
+        .login-photo {
+            position: absolute;
+            inset: 0;
             background-image: url('{{ asset("images/bg_sekolah.jpeg") }}');
             background-size: cover;
             background-position: center;
             background-repeat: no-repeat;
+            animation: photoZoom 2s cubic-bezier(.22, 1, .36, 1) both;
+        }
+
+        /* ===== Animasi masuk ===== */
+        @keyframes photoZoom { from { transform: scale(1.12); opacity: .3; } to { transform: scale(1); opacity: 1; } }
+        @keyframes swooshIn  { from { transform: translateX(-6%); opacity: 0; } to { transform: none; opacity: 1; } }
+        @keyframes fadeUp    { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: none; } }
+        @keyframes fadeLeft  { from { opacity: 0; transform: translateX(-34px); } to { opacity: 1; transform: none; } }
+        @keyframes popIn     { from { opacity: 0; transform: translateY(14px) scale(.88); } to { opacity: 1; transform: none; } }
+        @keyframes shine     { 0% { left: -60%; } 35%, 100% { left: 130%; } }
+
+        .swoosh-in { animation: swooshIn 1.3s cubic-bezier(.22, 1, .36, 1) .1s both; }
+        .anim-up   { animation: fadeUp .8s cubic-bezier(.22, 1, .36, 1) var(--d, 0s) backwards; }
+        .anim-left { animation: fadeLeft .9s cubic-bezier(.22, 1, .36, 1) var(--d, 0s) backwards; }
+        .anim-pop  { animation: popIn .7s cubic-bezier(.34, 1.56, .64, 1) var(--d, 0s) backwards; }
+
+        /* Efek tombol: naik sedikit saat disentuh + kilau berkala */
+        .btn-login { position: relative; overflow: hidden; transition: transform .2s ease, filter .2s ease; }
+        .btn-login:hover { transform: translateY(-2px); }
+        .btn-login:active { transform: none; }
+        .btn-login::after {
+            content: '';
+            position: absolute;
+            top: 0; left: -60%;
+            width: 40%; height: 100%;
+            background: linear-gradient(120deg, transparent, rgba(255, 255, 255, .35), transparent);
+            transform: skewX(-20deg);
+            animation: shine 4s ease-in-out 2.5s infinite;
+        }
+
+        /* Hormati pengguna yang mematikan animasi di perangkatnya */
+        @media (prefers-reduced-motion: reduce) {
+            .login-photo, .swoosh-in, .anim-up, .anim-left, .anim-pop, .btn-login::after { animation: none !important; }
         }
     </style>
 </head>
@@ -37,13 +72,15 @@
         </defs>
     </svg>
 
-    <div class="login-bg relative min-h-screen overflow-hidden">
+    <div class="relative min-h-screen overflow-hidden bg-slate-200">
+
+        <div class="login-photo"></div>
 
         {{-- Panel kiri berkaca buram dengan tepi lengkung --}}
-        <div class="hidden lg:block absolute inset-0 bg-white/75 backdrop-blur-md" style="clip-path: url(#leftClip)"></div>
+        <div class="swoosh-in hidden lg:block absolute inset-0 bg-white/75 backdrop-blur-md" style="clip-path: url(#leftClip)"></div>
 
         {{-- Garis lengkung biru + emas --}}
-        <svg class="hidden lg:block pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <svg class="swoosh-in hidden lg:block pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
             <path d="M36,0 C30,28 37,70 46,100" fill="none" stroke="#ffffff" stroke-opacity=".45" stroke-width="44" vector-effect="non-scaling-stroke"/>
             <path d="M36.6,0 C30.6,28 37.6,70 46.6,100" fill="none" stroke="#1e3a8a" stroke-width="18" vector-effect="non-scaling-stroke"/>
             <path d="M38,0 C32,28 39,70 48,100" fill="none" stroke="#d6b25e" stroke-width="3" vector-effect="non-scaling-stroke"/>
@@ -54,7 +91,7 @@
             {{-- ============ KIRI: branding ============ --}}
             <section class="flex flex-col justify-between gap-10 bg-white/80 p-6 backdrop-blur-md sm:p-10 lg:w-[42%] lg:bg-transparent lg:p-14 lg:backdrop-blur-none">
 
-                <div class="flex items-center gap-4">
+                <div class="anim-left flex items-center gap-4" style="--d:.4s">
                     {{-- Ganti dengan <img src="{{ asset('images/logo.png') }}" class="h-[78px] w-[78px]"> jika punya logo sendiri --}}
                     <svg class="h-[78px] w-[78px] shrink-0" viewBox="0 0 80 80" fill="none">
                         <circle cx="40" cy="40" r="38" fill="#1e3a8a" stroke="#c9a24b" stroke-width="3"/>
@@ -69,7 +106,7 @@
                     </div>
                 </div>
 
-                <div>
+                <div class="anim-left" style="--d:.65s">
                     <p class="text-2xl font-light text-slate-700">Selamat Datang</p>
                     <h1 class="mt-1 text-4xl font-extrabold leading-tight text-[#0f1f3d] sm:text-5xl">
                         Portal Akademik<br>Terpadu (SIAKAD)
@@ -84,10 +121,10 @@
 
             {{-- ============ KANAN: form login ============ --}}
             <section class="flex items-center justify-center px-4 py-10 sm:px-8 lg:ml-auto lg:w-[38%] lg:py-10 lg:pl-0 lg:pr-14">
-                <div class="w-full max-w-md rounded-3xl border border-white/70 bg-white/75 p-7 shadow-[0_20px_50px_-12px_rgba(15,23,42,.35)] backdrop-blur-xl sm:p-8"
-                     x-data="{ show: false }">
+                <div class="anim-up w-full max-w-md rounded-3xl border border-white/70 bg-white/75 p-7 shadow-[0_20px_50px_-12px_rgba(15,23,42,.35)] backdrop-blur-xl sm:p-8"
+                     x-data="{ show: false }" style="--d:.6s">
 
-                    <div class="flex items-start justify-between gap-3">
+                    <div class="anim-up flex items-start justify-between gap-3" style="--d:.95s">
                         <div>
                             <h2 class="text-2xl font-extrabold uppercase tracking-tight text-[#14307a]">Masuk Akun</h2>
                             <div class="mt-1.5 h-1 w-12 rounded-full bg-[#d6b25e]"></div>
@@ -103,8 +140,8 @@
                     <form method="POST" action="{{ route('login') }}" class="mt-6">
                         @csrf
 
-                        <!-- Email-->
-                        <div>
+                        <!-- Email / NISN -->
+                        <div class="anim-up" style="--d:1.1s">
                             <label for="email" class="block text-sm font-medium text-slate-800">Email</label>
                             <div class="relative mt-1.5">
                                 <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-blue-800">
@@ -117,8 +154,8 @@
                             <x-input-error :messages="$errors->get('email')" class="mt-2" />
                         </div>
 
-                        <!-- kata Sandi -->
-                        <div class="mt-5">
+                        <!-- Password -->
+                        <div class="mt-5 anim-up" style="--d:1.25s">
                             <label for="password" class="block text-sm font-medium text-slate-800">Kata Sandi</label>
                             <div class="relative mt-1.5">
                                 <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-blue-800">
@@ -137,7 +174,7 @@
                         </div>
 
                         <!-- Ingat saya + Lupa password -->
-                        <div class="mt-5 flex items-center justify-between">
+                        <div class="mt-5 flex items-center justify-between anim-up" style="--d:1.4s">
                             <label for="remember_me" class="inline-flex items-center">
                                 <input id="remember_me" type="checkbox" name="remember"
                                     class="rounded border-slate-300 text-blue-800 shadow-sm focus:ring-blue-800">
@@ -153,18 +190,18 @@
                         </div>
 
                         <!-- Submit -->
-                        <button type="submit"
-                            class="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-b from-[#2459b8] to-[#0f3a7d] px-4 py-3.5 text-sm font-bold uppercase tracking-wide text-white shadow-lg ring-2 ring-[#e0c07a]/80 transition hover:brightness-110 focus:outline-none focus:ring-offset-2 focus:ring-[#d6b25e]">
+                        <button type="submit" style="--d:1.55s"
+                            class="btn-login anim-up mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-b from-[#2459b8] to-[#0f3a7d] px-4 py-3.5 text-sm font-bold uppercase tracking-wide text-white shadow-lg ring-2 ring-[#e0c07a]/80 transition hover:brightness-110 focus:outline-none focus:ring-offset-2 focus:ring-[#d6b25e]">
                             Masuk
                             <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></svg>
                         </button>
                     </form>
 
-                    <p class="mt-5 text-center text-sm text-slate-600">
+                    <p class="anim-up mt-5 text-center text-sm text-slate-600" style="--d:1.7s">
                         Belum punya akun?
                         <a href="#" class="font-medium text-blue-800 hover:underline">Hubungi Admin Sekolah</a>
                     </p>
-                    <p class="mt-2 text-center text-sm">
+                    <p class="anim-up mt-2 text-center text-sm" style="--d:1.8s">
                         <a href="#" class="font-medium text-blue-800 hover:underline">Bantuan &amp; Kontak</a>
                     </p>
                 </div>
