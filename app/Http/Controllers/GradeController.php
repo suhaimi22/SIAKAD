@@ -12,6 +12,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use App\Exports\GradeRecapExport;
+use App\Models\StudentSemesterGrade;
+use Maatwebsite\Excel\Facades\Excel;
 
 class GradeController extends Controller
 {
@@ -869,6 +872,179 @@ class GradeController extends Controller
         return back()->with(
             'success',
             'Bobot komponen berhasil diperbarui.'
+        );
+    }
+
+     /**
+     * Mengekspor rekap nilai siswa ke Excel.
+     */
+    public function export($componentId)
+    {
+        $teacher = Auth::user()?->teacher;
+
+        abort_unless($teacher, 403);
+
+        // Ambil komponen sebagai referensi kelompok penilaian.
+        $referenceComponent = GradeComponent::with([
+            'subject',
+            'schoolClass'
+        ])
+            ->where('teacher_id', $teacher->id)
+            ->findOrFail($componentId);
+
+        // Ambil seluruh komponen dalam kelompok yang sama.
+        $components = GradeComponent::with('details')
+            ->where('teacher_id', $teacher->id)
+            ->where('class_id', $referenceComponent->class_id)
+            ->where('subject_id', $referenceComponent->subject_id)
+            ->where('semester', $referenceComponent->semester)
+            ->where('academic_year', $referenceComponent->academic_year)
+            ->orderBy('id')
+            ->get();
+
+        // Ambil seluruh siswa dalam kelas.
+        $students = Student::where('class_id', $referenceComponent->class_id)
+            ->orderBy('name')
+            ->get();
+
+        // Periksa apakah kelompok sudah difinalisasi.
+        $finalization = GradeFinalization::where(
+            'class_id',
+            $referenceComponent->class_id
+        )
+            ->where('teacher_id', $teacher->id)
+            ->where('subject_id', $referenceComponent->subject_id)
+            ->where('semester', $referenceComponent->semester)
+            ->where('academic_year', $referenceComponent->academic_year)
+            ->where('status', 'finalized')
+            ->first();
+
+        // Ambil nilai resmi apabila sudah difinalisasi.
+        $finalScores = collect();
+
+        if ($finalization) {
+            $finalScores = StudentSemesterGrade::where(
+                'grade_finalization_id',
+                $finalization->id
+            )
+                ->pluck('final_score', 'student_id');
+        }
+
+        // Susun informasi awal Excel.
+        $rows = [
+            ['REKAP NILAI SISWA'],
+            ['Mata Pelajaran', $referenceComponent->subject->name],
+            ['Kelas', $referenceComponent->schoolClass->class_name],
+            ['Semester', $referenceComponent->semester],
+            ['Tahun Ajaran', $referenceComponent->academic_year],
+            ['Guru', Auth::user()->name],
+            ['Status Nilai', $finalization ? 'Final' : 'Sementara'],
+            [],
+        ];
+
+        // Susun judul kolom secara dinamis.
+        $headings = [
+            'No.',
+            'NIS',
+            'Nama Siswa',
+        ];
+
+        foreach ($components as $component) {
+            $headings[] = $component->name;
+        }
+
+        $headings[] = 'Nilai Akhir';
+
+        $rows[] = $headings;
+
+        // Susun data nilai masing-masing siswa.
+        foreach ($students as $index => $student) {
+
+            $row = [
+                $index + 1,
+                "'" . $student->nis,
+                $student->name,
+            ];
+
+            $weightedTotal = 0;
+            $totalWeight = 0;
+            $allComplete = true;
+
+            foreach ($components as $component) {
+
+                $detail = $component->details
+                    ->firstWhere('student_id', $student->id);
+
+                if (!$detail || $detail->status === 'pending') {
+                    $row[] = 'Belum Dinilai';
+                    $allComplete = false;
+                    continue;
+                }
+
+                if (
+                    $detail->status === 'completed'
+                    && $detail->score === null
+                ) {
+                    $row[] = 'Belum Dinilai';
+                    $allComplete = false;
+                    continue;
+                }
+
+                if ($detail->status === 'not_submitted') {
+                    $score = 0;
+                    $row[] = 0;
+                } else {
+                    $score = (float) $detail->score;
+                    $row[] = $score;
+                }
+
+                // Bobot tetap diperhitungkan meskipun siswa
+                // tidak mengerjakan dan memperoleh nilai 0.
+                $weightedTotal += $score * (float) $component->weight;
+                $totalWeight += (float) $component->weight;
+            }
+
+            // Tentukan nilai akhir.
+            if ($finalization) {
+
+                // Gunakan nilai resmi yang sudah disimpan.
+                $finalScore = $finalScores->get($student->id);
+
+                $row[] = $finalScore !== null
+                    ? (float) $finalScore
+                    : 'Belum Tersedia';
+
+            } elseif (!$allComplete) {
+
+                $row[] = 'Belum Lengkap';
+
+            } elseif ($totalWeight <= 0) {
+
+                $row[] = 'Bobot Belum Diatur';
+
+            } else {
+
+                $row[] = round(
+                    $weightedTotal / $totalWeight,
+                    2
+                );
+            }
+
+            $rows[] = $row;
+        }
+
+        // Buat nama file berdasarkan kelas dan mata pelajaran.
+        $fileName = 'rekap-nilai-'
+            . $referenceComponent->schoolClass->class_name
+            . '-'
+            . $referenceComponent->subject->name
+            . '.xlsx';
+
+        $fileName = preg_replace('/[^A-Za-z0-9._-]/', '-', $fileName);
+
+        return Excel::download(
+            new GradeRecapExport($rows),
+            $fileName
         );
     }
 }

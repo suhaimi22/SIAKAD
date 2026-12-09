@@ -150,6 +150,9 @@ Route::middleware('auth')->group(function () {
             Route::post('/nilai/inisialisasi', [GradeController::class, 'initializeGroup'])
                 ->name('grades.initialize');
 
+            Route::get('/nilai/rekap/{componentId}/export', [GradeController::class, 'export'])
+                ->name('grades.export');
+
             // Halaman daftar kelas berdasarkan mata pelajaran
             Route::get('/nilai/mapel/{subjectId}', [GradeController::class, 'subjectClasses'])
                 ->name('grades.classes');

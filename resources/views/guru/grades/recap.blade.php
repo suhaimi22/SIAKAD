@@ -256,22 +256,40 @@
 
                 <div class="p-6 border-b border-gray-200">
 
-                    <h3 class="text-lg font-bold text-gray-800">
-                        Rekap Nilai Sementara
-                    </h3>
+                    <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
 
-                    <p class="text-sm text-gray-500 mt-1">
-                        Rekap nilai sementara seluruh siswa pada kelompok penilaian ini.
-                    </p>
+                        <div>
+                            <h3 class="text-lg font-bold text-gray-800">
+                                Rekap Nilai Sementara
+                            </h3>
+
+                            <p class="text-sm text-gray-500 mt-1">
+                                Rekap nilai sementara seluruh siswa pada kelompok penilaian ini.
+                            </p>
+                        </div>
+
+                        {{-- Tombol Export Excel --}}
+                        <a href="{{ route('guru.grades.export', $referenceComponent->id) }}"
+                            style="display: inline-flex; align-items: center; justify-content: center;
+                                    gap: 8px; padding: 10px 16px; background-color: #16a34a;
+                                    color: #ffffff !important; text-decoration: none;
+                                    border-radius: 8px; font-size: 14px; font-weight: 600;
+                                    min-width: 140px;">
+
+                                <span style="color: #ffffff !important;">↓</span>
+                                <span style="color: #ffffff !important;">Export Excel</span>
+                        </a>
+
+                    </div>
 
                 </div>
 
+                {{-- Tabel Rekap --}}
                 <div class="overflow-x-auto">
 
                     <table class="min-w-full divide-y divide-gray-200">
 
                         <thead class="bg-gray-50">
-
                             <tr>
                                 <th class="px-6 py-3 text-center text-xs font-semibold text-gray-600 uppercase">
                                     No.
@@ -285,7 +303,6 @@
                                     Rekap Nilai Sementara
                                 </th>
                             </tr>
-
                         </thead>
 
                         <tbody class="bg-white divide-y divide-gray-200">
