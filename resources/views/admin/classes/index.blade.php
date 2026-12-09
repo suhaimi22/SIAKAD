@@ -1,362 +1,114 @@
 <x-app-layout>
     <x-slot name="header">
         <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            Kelola Data Kelas
+            {{ __('Data Kelas') }}
         </h2>
     </x-slot>
 
-    <style>
-
-        .class-container {
-            max-width: 1100px;
-            margin: 32px auto 0;
-            padding: 25px;
-            background: white;
-            border-radius: 10px;
-            font-size: 14px;
-            color: #333;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-        }
-
-        .class-title {
-            font-size: 24px;
-            font-weight: bold;
-            color: #263b60;
-            margin-bottom: 8px;
-        }
-
-        .class-description {
-            color: #666;
-            font-size: 14px;
-            margin-bottom: 25px;
-        }
-
-        .class-toolbar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
-            margin-bottom: 20px;
-        }
-
-        .class-search {
-            display: flex;
-            gap: 8px;
-        }
-
-        .class-search input {
-            width: 280px;
-            padding: 11px 14px;
-            border: 1px solid #ccc;
-            border-radius: 6px;
-            font-size: 14px;
-            outline: none;
-        }
-
-        .class-search input:focus {
-            border-color: #315b96;
-            box-shadow: 0 0 0 2px rgba(49, 91, 150, 0.1);
-        }
-
-        .class-search input::placeholder {
-            color: #999;
-        }
-
-        .class-section-title {
-            font-size: 17px;
-            font-weight: bold;
-            color: #263b60;
-        }
-
-        .class-table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-
-        .class-table th {
-            background: #263b60;
-            color: white;
-            padding: 13px 12px;
-            text-align: center;
-            font-size: 14px;
-            font-weight: bold;
-            border: 1px solid #263b60;
-        }
-
-        .class-table td {
-            padding: 12px;
-            text-align: center;
-            border: 1px solid #ddd;
-            font-size: 14px;
-            color: #444;
-        }
-
-        .class-table tbody tr:nth-child(even) {
-            background: #f8fafc;
-        }
-
-        .class-table tbody tr:hover {
-            background: #eef3f9;
-        }
-
-        .class-actions {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 7px;
-        }
-
-        .class-btn {
-            display: inline-block;
-            padding: 8px 14px;
-            border: none;
-            border-radius: 6px;
-            color: white;
-            text-decoration: none;
-            font-size: 13px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: 0.2s;
-        }
-
-        .btn-search {
-            background: #315b96;
-        }
-
-        .btn-search:hover {
-            background: #263b60;
-        }
-
-        .btn-back {
-            background: #6c757d;
-        }
-
-        .btn-back:hover {
-            background: #5a6268;
-        }
-
-        .class-toolbar-actions .class-btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            height: 42px;
-            padding: 0 18px;
-            box-sizing: border-box;
-            line-height: 1;
-            text-align: center;
-            font-size: 14px;
-        }
-
-        .btn-add {
-            background: #198754;
-            padding: 11px 18px;
-            font-size: 14px;
-        }
-
-        .btn-add:hover {
-            background: #146c43;
-        }
-
-        .btn-detail {
-            background: #2563eb;
-        }
-
-        .btn-detail:hover {
-            background: #1d4ed8;
-        }
-
-        .btn-edit {
-            background: #e0a800;
-        }
-
-        .btn-edit:hover {
-            background: #c69500;
-        }
-
-        .btn-delete {
-            background: #dc3545;
-        }
-
-        .btn-delete:hover {
-            background: #bb2d3b;
-        }
-
-        .class-alert {
-            padding: 12px 15px;
-            margin-bottom: 18px;
-            border-radius: 6px;
-            font-size: 14px;
-        }
-
-        .alert-success {
-            background: #d1e7dd;
-            color: #0f5132;
-        }
-
-        .alert-error {
-            background: #f8d7da;
-            color: #842029;
-        }
-
-        .class-empty {
-            padding: 20px !important;
-            color: #777 !important;
-        }
-
-        .class-pagination {
-            margin-top: 20px;
-        }
-
-        @media (max-width: 768px) {
-            .class-container {
-                margin: 20px 15px 0;
-                padding: 18px;
-            }
-
-            .class-toolbar {
-                align-items: flex-start;
-                flex-direction: column;
-            }
-
-            .class-search {
-                width: 100%;
-            }
-
-            .class-search input {
-                width: 100%;
-            }
-
-            .class-actions {
-                flex-wrap: wrap;
-            }
-        }
-    </style>
-
-    <div class="py-6">
-        <div class="class-container">
-
-            <h2 class="class-title">Data Kelas</h2>
-
-            <p class="class-description">
-                Kelola data kelas dalam sistem informasi akademik.
-            </p>
-
-            @if(session('success'))
-                <div class="class-alert alert-success">
-                    {{ session('success') }}
-                </div>
-            @endif
-
-            @if(session('error'))
-                <div class="class-alert alert-error">
-                    {{ session('error') }}
-                </div>
-            @endif
-
-            <div class="class-toolbar">
-
-                <form action="{{ route('admin.classes.index') }}"
-                    method="GET"
-                    class="class-search">
-
-                    <input
-                        type="text"
-                        name="search"
-                        placeholder="Cari nama atau tingkat kelas..."
-                        value="{{ request('search') }}"
-                    >
-
-                    <button type="submit" class="class-btn btn-search">
-                        Cari
-                    </button>
-                </form>
-
-                <div class="class-toolbar-actions">
-                    <a href="{{ route('admin.dashboard') }}"
-                    class="class-btn btn-back">
-                        Kembali
-                    </a>
-
-                    <a href="{{ route('admin.classes.create') }}"
-                    class="class-btn btn-add">
-                        + Tambah Kelas
-                    </a>
+    <div class="py-8">
+        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+            <div class="bg-white overflow-hidden shadow-sm sm:rounded-xl p-8">
+                
+                {{-- Judul & Deskripsi --}}
+                <div class="mb-6">
+                    <h1 class="text-2xl font-bold text-[#1E325C]">Data Kelas</h1>
+                    <p class="text-sm text-gray-500 mt-1">
+                        Kelola informasi dan daftar kelas dalam sistem informasi akademik.
+                    </p>
                 </div>
 
-            </div>
+                @if(session('success'))
+                    <div class="mb-4 p-4 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-lg text-sm">
+                        {{ session('success') }}
+                    </div>
+                @endif
 
-            <div class="class-section-title" style="margin-bottom: 15px;">
-                Daftar Data Kelas
-            </div>
+                {{-- Baris Pencarian & Tombol Aksi --}}
+                <div class="flex flex-col md:flex-row justify-between items-center gap-4 mb-6">
+                    <form action="{{ route('admin.classes.index') }}" method="GET" class="flex items-center gap-2 w-full md:w-auto">
+                        <input 
+                            type="text" 
+                            name="search" 
+                            value="{{ request('search') }}" 
+                            placeholder="Cari nama kelas atau wali kelas..." 
+                            class="w-full md:w-80 rounded-lg border-gray-300 shadow-sm focus:border-blue-600 focus:ring-blue-600 text-sm py-2.5 px-4"
+                        >
+                        <button type="submit" class="bg-[#21467A] hover:bg-[#19355c] text-white font-medium text-sm px-5 py-2.5 rounded-lg transition">
+                            Cari
+                        </button>
+                        @if(request('search'))
+                            <a href="{{ route('admin.classes.index') }}" class="text-sm text-gray-500 hover:text-gray-700 px-2">
+                                Reset
+                            </a>
+                        @endif
+                    </form>
 
-            <div style="overflow-x: auto;">
-                <table class="class-table">
-                    <thead>
-                        <tr>
-                            <th>No</th>
-                            <th>Nama Kelas</th>
-                            <th>Tingkat</th>
-                            <th>Tahun Ajaran</th>
-                            <th>Aksi</th>
-                        </tr>
-                    </thead>
+                    <div class="flex items-center gap-2.5 w-full md:w-auto justify-end">
+                        <a href="{{ route('dashboard') }}" class="bg-[#6B7280] hover:bg-[#4B5563] text-white font-medium text-sm px-4 py-2.5 rounded-lg transition">
+                            Kembali
+                        </a>
+                        <a href="{{ route('admin.classes.create') }}" class="bg-[#15803D] hover:bg-[#166534] text-white font-medium text-sm px-4 py-2.5 rounded-lg transition">
+                            + Tambah Kelas
+                        </a>
+                    </div>
+                </div>
 
-                    <tbody>
-                        @forelse($classes as $class)
+                {{-- Tabel Data --}}
+                <div class="overflow-x-auto border border-gray-200 rounded-lg">
+                    <table class="min-w-full divide-y divide-gray-200 text-sm text-left">
+                        <thead class="bg-[#1E325C] text-white">
                             <tr>
-                                <td>
-                                    {{ $loop->iteration + $classes->firstItem() - 1 }}
-                                </td>
-
-                                <td>{{ $class->class_name }}</td>
-
-                                <td>{{ $class->grade }}</td>
-
-                                <td>{{ $class->academic_year }}</td>
-
-                                <td>
-                                    <div class="class-actions">
-
-                                        <a href="{{ route('admin.classes.show', $class->id) }}"
-                                           class="class-btn btn-detail">
-                                            Detail
-                                        </a>
-
-                                        <a href="{{ route('admin.classes.edit', $class->id) }}"
-                                           class="class-btn btn-edit">
-                                            Edit
-                                        </a>
-
-                                        <form action="{{ route('admin.classes.destroy', $class->id) }}"
-                                              method="POST"
-                                              onsubmit="return confirm('Yakin ingin menghapus kelas ini?')">
-
-                                            @csrf
-                                            @method('DELETE')
-
-                                            <button type="submit" class="class-btn btn-delete">
-                                                Hapus
-                                            </button>
-                                        </form>
-
-                                    </div>
-                                </td>
+                                <th class="px-5 py-3.5 font-semibold w-16">No</th>
+                                <th class="px-5 py-3.5 font-semibold">Nama Kelas</th>
+                                <th class="px-5 py-3.5 font-semibold">Wali Kelas</th>
+                                <th class="px-5 py-3.5 font-semibold">Keterangan</th>
+                                <th class="px-5 py-3.5 font-semibold w-64">Aksi</th>
                             </tr>
-                        @empty
-                            <tr>
-                                <td colspan="5" class="class-empty">
-                                    Belum ada data kelas.
-                                </td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
+                        </thead>
+                        <tbody class="divide-y divide-gray-200 bg-white">
+                            @forelse($classes as $class)
+                                <tr class="hover:bg-gray-50 transition">
+                                    <td class="px-5 py-4 text-gray-700">{{ $loop->iteration }}</td>
+                                    <td class="px-5 py-4">
+                                        <span class="bg-blue-50 text-[#1E325C] font-semibold px-2.5 py-1 rounded text-xs">
+                                            {{ $class->name }}
+                                        </span>
+                                    </td>
+                                    <td class="px-5 py-4 font-semibold text-[#1E325C]">{{ $class->homeroomTeacher->name ?? $class->teacher_name ?? '-' }}</td>
+                                    <td class="px-5 py-4 text-gray-600">{{ $class->description ?? '-' }}</td>
+                                    <td class="px-5 py-4">
+                                        <div class="flex items-center gap-2">
+                                            <a href="{{ route('admin.classes.show', $class->id) }}" 
+                                               class="bg-blue-100 text-blue-700 hover:bg-blue-200 font-semibold text-xs px-3.5 py-2 rounded-md transition">
+                                                Detail
+                                            </a>
+                                            <a href="{{ route('admin.classes.edit', $class->id) }}" 
+                                               class="bg-amber-100 text-amber-800 hover:bg-amber-200 font-semibold text-xs px-3.5 py-2 rounded-md transition">
+                                                Edit
+                                            </a>
+                                            <form action="{{ route('admin.classes.destroy', $class->id) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus data kelas ini?');">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" 
+                                                        class="bg-rose-100 text-rose-700 hover:bg-rose-200 font-semibold text-xs px-3.5 py-2 rounded-md transition">
+                                                    Hapus
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="5" class="px-5 py-8 text-center text-gray-500">
+                                        Belum ada data kelas.
+                                    </td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
 
-            <div class="class-pagination">
-                {{ $classes->links() }}
             </div>
-
         </div>
     </div>
 </x-app-layout>

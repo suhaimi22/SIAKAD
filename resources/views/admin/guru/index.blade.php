@@ -77,21 +77,26 @@
                                     <td class="px-5 py-4 font-semibold text-[#1E325C]">{{ $teacher->name }}</td>
                                     <td class="px-5 py-4 text-gray-600">{{ $teacher->email }}</td>
                                     <td class="px-5 py-4">
-                                        <div class="flex items-center gap-2">
-                                            <a href="{{ route('admin.teachers.show', $teacher->id) }}" class="bg-[#215393] hover:bg-[#193f70] text-white font-medium text-xs px-3.5 py-2 rounded-md transition">
-                                                Detail
-                                            </a>
-                                            <a href="{{ route('admin.teachers.edit', $teacher->id) }}" class="bg-[#EAB308] hover:bg-[#CA8A04] text-white font-medium text-xs px-3.5 py-2 rounded-md transition">
-                                                Edit
-                                            </a>
-                                            <form action="{{ route('admin.teachers.destroy', $teacher->id) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus akun guru ini?');">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit" class="bg-[#DC2626] hover:bg-[#B91C1C] text-white font-medium text-xs px-3.5 py-2 rounded-md transition">
-                                                    Hapus
-                                                </button>
-                                            </form>
-                                        </div>
+                                        <td class="px-5 py-4">
+                                            <div class="flex items-center gap-2">
+                                                <a href="{{ route('admin.teachers.show', $teacher->id) }}" 
+                                                class="bg-blue-100 text-blue-700 hover:bg-blue-200 font-semibold text-xs px-3.5 py-2 rounded-md transition">
+                                                    Detail
+                                                </a>
+                                                <a href="{{ route('admin.teachers.edit', $teacher ->id) }}" 
+                                                class="bg-amber-100 text-amber-800 hover:bg-amber-200 font-semibold text-xs px-3.5 py-2 rounded-md transition">
+                                                    Edit
+                                                </a>
+                                                <form action="{{ route('admin.teachers.destroy', $teacher->id) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus data guru ini?');">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button type="submit" 
+                                                            class="bg-rose-100 text-rose-700 hover:bg-rose-200 font-semibold text-xs px-3.5 py-2 rounded-md transition">
+                                                        Hapus
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </td>
                                     </td>
                                 </tr>
                             @empty
