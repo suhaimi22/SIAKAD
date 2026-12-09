@@ -71,23 +71,23 @@
                                     <td class="px-5 py-4 text-gray-700">{{ $loop->iteration }}</td>
                                     <td class="px-5 py-4">
                                         <span class="bg-blue-50 text-[#1E325C] font-semibold px-2.5 py-1 rounded text-xs">
-                                            {{ $teacher->nip ?? '-' }}
+                                            {{ $guru->nip ?? '-' }}
                                         </span>
                                     </td>
-                                    <td class="px-5 py-4 font-semibold text-[#1E325C]">{{ $teacher->name }}</td>
-                                    <td class="px-5 py-4 text-gray-600">{{ $teacher->email }}</td>
+                                    <td class="px-5 py-4 font-semibold text-[#1E325C]">{{ $guru->name }}</td>
+                                    <td class="px-5 py-4 text-gray-600">{{ $guru->email }}</td>
                                     <td class="px-5 py-4">
                                         <td class="px-5 py-4">
                                             <div class="flex items-center gap-2">
-                                                <a href="{{ route('admin.teachers.show', $teacher->id) }}" 
+                                                <a href="{{ route('admin.guru.show', $guru->id) }}" 
                                                 class="bg-blue-100 text-blue-700 hover:bg-blue-200 font-semibold text-xs px-3.5 py-2 rounded-md transition">
                                                     Detail
                                                 </a>
-                                                <a href="{{ route('admin.teachers.edit', $teacher ->id) }}" 
+                                                <a href="{{ route('admin.guru.edit', $guru ->id) }}" 
                                                 class="bg-amber-100 text-amber-800 hover:bg-amber-200 font-semibold text-xs px-3.5 py-2 rounded-md transition">
                                                     Edit
                                                 </a>
-                                                <form action="{{ route('admin.teachers.destroy', $teacher->id) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus data guru ini?');">
+                                                <form action="{{ route('admin.guru.destroy', $guru->id) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus data guru ini?');">
                                                     @csrf
                                                     @method('DELETE')
                                                     <button type="submit" 
