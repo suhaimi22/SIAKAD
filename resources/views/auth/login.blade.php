@@ -11,12 +11,9 @@
     <link href="https://fonts.bunny.net/css?family=inter:400,500,600,700,800&display=swap" rel="stylesheet" />
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-
+    
     <style>
-        body { font-family: 'Inter', ui-sans-serif, system-ui, sans-serif; }
-
-        /* Foto sekolah. Simpan di: public/images/bg_sekolah.jpeg
-           Kalau gerbang kurang pas, ubah "center" jadi mis. "60% center" */
+        body { font-family: 'Inter', ui-sans-serif, system-ui, sans-serif; }   
         .login-bg {
             background-image: url('{{ asset("images/bg_sekolah.jpeg") }}');
             background-size: cover;
