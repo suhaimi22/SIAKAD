@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
+
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\KeluhanController; 
 use App\Http\Controllers\Admin\GuruController;
@@ -36,7 +37,6 @@ Route::get('/panduan', function () {
 Route::post('/kirim-keluhan', [KeluhanController::class, 'store'])
     ->name('keluhan.store');
 
-
 // ==========================================
 // HALAMAN SETELAH LOGIN
 // ==========================================
@@ -65,7 +65,7 @@ Route::middleware('auth')->group(function () {
         ->name('admin.')
         ->group(function () {
 
-            // Dashboard Admin (Otomatis menghitung data dari database & mengambil keluhan)
+            // Dashboard Admin
             Route::get('/dashboard', function () {
                 $totalGuru   = User::where('role', 'guru')->count();
                 $totalSiswa  = Student::count();
@@ -82,9 +82,16 @@ Route::middleware('auth')->group(function () {
                 ));
             })->name('dashboard');
 
+            // Export & Import Guru
+            Route::get('guru/export', [GuruController::class, 'export'])->name('guru.export');
+            Route::post('guru/import', [GuruController::class, 'import'])->name('guru.import');
+
             // Manajemen Guru
-            Route::resource('guru', GuruController::class)
-                ->only(['index', 'create', 'store', 'edit', 'update', 'destroy']);
+            Route::resource('guru', GuruController::class);
+
+            // Export & Import Siswa
+            Route::get('students/export', [StudentController::class, 'export'])->name('students.export');
+            Route::post('students/import', [StudentController::class, 'import'])->name('students.import');
 
             // Manajemen Siswa
             Route::resource('students', StudentController::class);
@@ -95,7 +102,7 @@ Route::middleware('auth')->group(function () {
             // Manajemen Mata Pelajaran
             Route::resource('subjects', SubjectController::class);
 
-            // Manajemen Jadwal (Tetap dibiarkan agar menu sidebar jadwal tidak error jika belum dihapus)
+            // Manajemen Jadwal
             Route::resource('schedules', ScheduleController::class);
         });
 
