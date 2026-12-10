@@ -18,14 +18,14 @@
                 </div>
 
                 @if(session('success'))
-                    <div class="mb-4 p-4 bg-green-100 border border-green-300 text-green-800 rounded-lg text-sm">
+                    <div class="mb-4 p-4 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-lg text-sm">
                         {{ session('success') }}
                     </div>
                 @endif
 
                 {{-- Baris Pencarian & Tombol Aksi --}}
                 <div class="flex flex-col md:flex-row justify-between items-center gap-4 mb-6">
-                    <form action="{{ route('admin.teachers.index') }}" method="GET" class="flex items-center gap-2 w-full md:w-auto">
+                    <form action="{{ route('admin.guru.index') }}" method="GET" class="flex items-center gap-2 w-full md:w-auto">
                         <input 
                             type="text" 
                             name="search" 
@@ -37,7 +37,7 @@
                             Cari
                         </button>
                         @if(request('search'))
-                            <a href="{{ route('admin.teachers.index') }}" class="text-sm text-gray-500 hover:text-gray-700 px-2">
+                            <a href="{{ route('admin.guru.index') }}" class="text-sm text-gray-500 hover:text-gray-700 px-2">
                                 Reset
                             </a>
                         @endif
@@ -47,7 +47,7 @@
                         <a href="{{ route('dashboard') }}" class="bg-[#6B7280] hover:bg-[#4B5563] text-white font-medium text-sm px-4 py-2.5 rounded-lg transition">
                             Kembali
                         </a>
-                        <a href="{{ route('admin.teachers.create') }}" class="bg-[#15803D] hover:bg-[#166534] text-white font-medium text-sm px-4 py-2.5 rounded-lg transition">
+                        <a href="{{ route('admin.guru.create') }}" class="bg-[#15803D] hover:bg-[#166534] text-white font-medium text-sm px-4 py-2.5 rounded-lg transition">
                             + Tambah Guru
                         </a>
                     </div>
@@ -66,7 +66,7 @@
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-gray-200 bg-white">
-                            @forelse($teachers as $teacher)
+                            @forelse($gurus as $guru)
                                 <tr class="hover:bg-gray-50 transition">
                                     <td class="px-5 py-4 text-gray-700">{{ $loop->iteration }}</td>
                                     <td class="px-5 py-4">
@@ -77,26 +77,24 @@
                                     <td class="px-5 py-4 font-semibold text-[#1E325C]">{{ $guru->name }}</td>
                                     <td class="px-5 py-4 text-gray-600">{{ $guru->email }}</td>
                                     <td class="px-5 py-4">
-                                        <td class="px-5 py-4">
-                                            <div class="flex items-center gap-2">
-                                                <a href="{{ route('admin.guru.show', $guru->id) }}" 
-                                                class="bg-blue-100 text-blue-700 hover:bg-blue-200 font-semibold text-xs px-3.5 py-2 rounded-md transition">
-                                                    Detail
-                                                </a>
-                                                <a href="{{ route('admin.guru.edit', $guru ->id) }}" 
-                                                class="bg-amber-100 text-amber-800 hover:bg-amber-200 font-semibold text-xs px-3.5 py-2 rounded-md transition">
-                                                    Edit
-                                                </a>
-                                                <form action="{{ route('admin.guru.destroy', $guru->id) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus data guru ini?');">
-                                                    @csrf
-                                                    @method('DELETE')
-                                                    <button type="submit" 
-                                                            class="bg-rose-100 text-rose-700 hover:bg-rose-200 font-semibold text-xs px-3.5 py-2 rounded-md transition">
-                                                        Hapus
-                                                    </button>
-                                                </form>
-                                            </div>
-                                        </td>
+                                        <div class="flex items-center gap-2">
+                                            <a href="{{ route('admin.guru.show', $guru->id) }}" 
+                                               class="bg-blue-100 text-blue-700 hover:bg-blue-200 font-semibold text-xs px-3.5 py-2 rounded-md transition">
+                                                Detail
+                                            </a>
+                                            <a href="{{ route('admin.guru.edit', $guru->id) }}" 
+                                               class="bg-amber-100 text-amber-800 hover:bg-amber-200 font-semibold text-xs px-3.5 py-2 rounded-md transition">
+                                                Edit
+                                            </a>
+                                            <form action="{{ route('admin.guru.destroy', $guru->id) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus data guru ini?');">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" 
+                                                        class="bg-rose-100 text-rose-700 hover:bg-rose-200 font-semibold text-xs px-3.5 py-2 rounded-md transition">
+                                                    Hapus
+                                                </button>
+                                            </form>
+                                        </div>
                                     </td>
                                 </tr>
                             @empty

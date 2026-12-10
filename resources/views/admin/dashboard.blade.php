@@ -1,4 +1,3 @@
-{{-- resources/views/admin/dashboard.blade.php --}}
 @extends('layouts.admin')
 
 @section('title', 'Dashboard')
@@ -8,18 +7,17 @@
     $r = fn ($name) => \Illuminate\Support\Facades\Route::has($name) ? route($name) : '#';
 
     $cards = [
-        ['label' => 'Total Guru',      'value' => $stats['guru']  ?? null, 'link' => 'Lihat guru',   'route' => 'admin.guru.index'],
-        ['label' => 'Total Siswa',     'value' => $stats['siswa'] ?? null, 'link' => 'Lihat siswa',  'route' => 'admin.students.index'],
-        ['label' => 'Total Kelas',     'value' => $stats['kelas'] ?? null, 'link' => 'Lihat kelas',  'route' => 'admin.classes.index'],
-        ['label' => 'Mata Pelajaran',  'value' => $stats['mapel'] ?? null, 'link' => 'Lihat mapel',  'route' => 'admin.subjects.index'],
+        ['label' => 'Total Guru',      'value' => $totalGuru  ?? 0, 'link' => 'Lihat guru',   'route' => 'admin.guru.index'],
+        ['label' => 'Total Siswa',     'value' => $totalSiswa ?? 0, 'link' => 'Lihat siswa',  'route' => 'admin.students.index'],
+        ['label' => 'Total Kelas',     'value' => $totalKelas ?? 0, 'link' => 'Lihat kelas',  'route' => 'admin.classes.index'],
+        ['label' => 'Mata Pelajaran',  'value' => $totalMapel ?? 0, 'link' => 'Lihat mapel',  'route' => 'admin.subjects.index'],
     ];
 
     $tindakLanjut = [
-        ['Data Guru',        'Kelola akun dan data guru.',                 'admin.guru.index'],
-        ['Data Siswa',       'Kelola identitas dan data akademik siswa.',  'admin.students.index'],
-        ['Data Kelas',       'Kelola kelas dan tahun ajaran.',             'admin.classes.index'],
-        ['Mata Pelajaran',   'Kelola data mata pelajaran sekolah.',        'admin.subjects.index'],
-        ['Jadwal Pelajaran', 'Kelola jadwal kelas, guru, dan mata pelajaran.', 'admin.schedules.index'],
+        ['Data Guru',      'Kelola akun dan data guru.',                'admin.guru.index'],
+        ['Data Siswa',     'Kelola identitas dan data akademik siswa.', 'admin.students.index'],
+        ['Data Kelas',     'Kelola kelas dan tahun ajaran.',            'admin.classes.index'],
+        ['Mata Pelajaran', 'Kelola data mata pelajaran sekolah.',       'admin.subjects.index'],
     ];
 @endphp
 
@@ -42,7 +40,7 @@
         <div class="rounded-xl border border-gray-200 bg-white p-6">
             <p class="text-gray-600">{{ $c['label'] }}</p>
             <div class="mt-6 flex items-end justify-between">
-                <span class="text-3xl font-bold">{{ $c['value'] ?? '--' }}</span>
+                <span class="text-3xl font-bold">{{ $c['value'] }}</span>
                 <a href="{{ $r($c['route']) }}" class="text-sm text-blue-700 hover:underline">{{ $c['link'] }}</a>
             </div>
         </div>
@@ -52,31 +50,29 @@
 {{-- Panel bawah --}}
 <div class="mt-6 grid gap-6 lg:grid-cols-3">
 
-    {{-- Jadwal hari ini --}}
+    {{-- Kotak Keluhan & Permintaan Akun Masuk --}}
     <section class="rounded-xl border border-gray-200 bg-white lg:col-span-2">
-        <div class="flex items-start justify-between border-b border-gray-200 p-6">
-            <div>
-                <h3 class="text-lg font-semibold">Jadwal Pelajaran Hari Ini</h3>
-                <p class="text-sm text-gray-500">Daftar kegiatan belajar mengajar di sekolah.</p>
-            </div>
-            <a href="{{ $r('admin.schedules.index') }}" class="text-sm text-blue-700 hover:underline">Lihat semua</a>
+        <div class="border-b border-gray-200 p-6">
+            <h3 class="text-lg font-semibold">Keluhan &amp; Permintaan Akun Masuk</h3>
+            <p class="text-sm text-gray-500">Daftar pesan yang dikirim melalui halaman login.</p>
         </div>
 
-        @if (!empty($jadwalHariIni) && count($jadwalHariIni))
+        @if (!empty($keluhans) && count($keluhans))
             <div class="divide-y divide-gray-100">
-                @foreach ($jadwalHariIni as $j)
-                    <div class="flex items-center justify-between px-6 py-4">
-                        <div>
-                            <p class="font-medium">{{ $j->mapel->nama ?? '-' }}</p>
-                            <p class="text-sm text-gray-500">{{ $j->kelas->nama ?? '-' }} &middot; {{ $j->guru->name ?? '-' }}</p>
+                @foreach ($keluhans as $item)
+                    <div class="px-6 py-4">
+                        <div class="flex items-center justify-between">
+                            <p class="font-semibold text-gray-800">{{ $item->nama }}</p>
+                            <span class="text-xs text-gray-400">{{ $item->created_at->diffForHumans() }}</span>
                         </div>
-                        <span class="text-sm text-gray-600">{{ $j->jam_mulai ?? '' }} - {{ $j->jam_selesai ?? '' }}</span>
+                        <p class="text-xs font-medium text-blue-700 mt-0.5">Kontak: {{ $item->kontak }}</p>
+                        <p class="text-sm text-gray-600 mt-2">{{ $item->pesan }}</p>
                     </div>
                 @endforeach
             </div>
         @else
             <div class="flex min-h-[260px] items-center justify-center p-6">
-                <p class="text-gray-500">Belum ada informasi jadwal yang ditampilkan.</p>
+                <p class="text-gray-500">Belum ada keluhan atau permintaan akun yang masuk.</p>
             </div>
         @endif
     </section>

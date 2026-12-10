@@ -318,6 +318,12 @@
                     />
 
                     {{-- Form Login --}}
+
+                    @if (session('success'))
+                        <div class="mb-4 p-3 rounded-lg bg-green-100 border border-green-400 text-green-800 text-sm text-center">
+                            {{ session('success') }}
+                        </div>
+                    @endif
                     <form method="POST" action="{{ route('login') }}" class="mt-6">
 
                         @csrf
@@ -489,6 +495,8 @@
 
                     </form>
 
+                    </form>
+
                     {{-- Bantuan akun --}}
                     <p
                         class="anim-up mt-5 text-center text-sm text-slate-600"
@@ -496,12 +504,13 @@
                     >
                         Belum punya akun?
 
-                        <a
-                            href="#"
+                        <button
+                            type="button"
+                            onclick="document.getElementById('modalKeluhan').classList.remove('hidden')"
                             class="font-medium text-blue-800 hover:underline"
                         >
                             Hubungi Admin Sekolah
-                        </a>
+                        </button>
                     </p>
 
                     <p
@@ -509,15 +518,66 @@
                         style="--d:1.8s"
                     >
                         <a
-                            href="#"
+                            href="{{ route('panduan') }}"
                             class="font-medium text-blue-800 hover:underline"
                         >
-                            Bantuan &amp; Kontak
+                            Bantuan &amp; Panduan
                         </a>
                     </p>
 
                 </div>
             </section>
+
+            {{-- Pop-up Modal Keluhan --}}
+            <div id="modalKeluhan" class="hidden fixed inset-0 z-50 flex items-center justify-center px-4" style="background-color: rgba(15, 23, 42, 0.65); backdrop-filter: blur(4px);">
+                <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden text-left border border-slate-200">
+                    
+                    {{-- Header Modal Biru Navy --}}
+                    <div style="background-color: #1e3a8a;" class="px-6 py-4 flex items-center justify-between">
+                        <div>
+                            <h3 class="text-lg font-bold text-white">Hubungi Admin Sekolah</h3>
+                            <p class="text-xs" style="color: #bfdbfe;">Permintaan pembuatan akun atau bantuan kendala login</p>
+                        </div>
+                    </div>
+
+                    {{-- Form Isi Keluhan --}}
+                    <form action="{{ route('keluhan.store') }}" method="POST" class="p-6 space-y-4">
+                        @csrf
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1">Nama Lengkap / NISN</label>
+                            <input type="text" name="nama" required placeholder="Contoh: Budi Santoso (12345678)" 
+                                class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-blue-800">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1">No. WhatsApp / Email Aktif</label>
+                            <input type="text" name="kontak" required placeholder="Contoh: 081234567890" 
+                                class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-blue-800">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1">Keluhan / Permasalahan</label>
+                            <textarea name="pesan" rows="3" required placeholder="Jelaskan kendala login atau akun Anda..." 
+                                    class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-blue-800"></textarea>
+                        </div>
+
+                        {{-- Tombol Aksi --}}
+                        <div class="pt-2 flex items-center justify-end gap-3 border-t border-slate-100">
+                            <button type="button" 
+                                    onclick="document.getElementById('modalKeluhan').classList.add('hidden')" 
+                                    style="background-color: #f1f5f9; color: #334155;"
+                                    class="px-4 py-2.5 rounded-lg text-sm font-semibold hover:opacity-85 transition">
+                                Batal
+                            </button>
+                            <button type="submit" 
+                                    style="background-color: #1e3a8a; color: #ffffff;"
+                                    class="px-5 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:opacity-90 transition">
+                                Kirim Keluhan →
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
 
         </div>
     </div>
