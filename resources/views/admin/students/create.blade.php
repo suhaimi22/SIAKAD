@@ -87,6 +87,26 @@
                         </select>
                     </div>
 
+                    <div class="mb-3">
+                        <label for="status" class="form-label">Status Siswa</label>
+
+                        <select name="status" id="status" class="form-control" required>
+                            <option value="aktif" {{ old('status', 'aktif') == 'aktif' ? 'selected' : '' }}>
+                                Aktif
+                            </option>
+                            <option value="berhenti" {{ old('status') == 'berhenti' ? 'selected' : '' }}>
+                                Berhenti
+                            </option>
+                            <option value="alumni" {{ old('status') == 'alumni' ? 'selected' : '' }}>
+                                Alumni
+                            </option>
+                        </select>
+
+                        @error('status')
+                            <small class="text-danger">{{ $message }}</small>
+                        @enderror
+                    </div>
+
                     <div class="flex gap-3">
                         <button type="submit"
                             style="background-color:#2563eb; color:white; padding:10px 18px; border-radius:8px; font-weight:bold;">
