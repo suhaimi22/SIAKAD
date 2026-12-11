@@ -50,9 +50,9 @@
         <div class="flex items-center gap-3 min-w-0">
 
             <img
-                src="{{ asset('images/logo_sekolah.png') }}"
-                alt="Logo sekolah"
-                class="w-10 h-10 shrink-0 object-contain"
+                src="{{ asset('images/logo_siakad.png') }}"
+                alt="Logo siakad"
+                class="w-12 h-12 shrink-0 object-contain"
             >
 
             <div class="min-w-0 leading-tight">

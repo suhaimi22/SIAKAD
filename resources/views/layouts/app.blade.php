@@ -83,9 +83,7 @@
                                 {{ \Carbon\Carbon::now()->locale('id')->translatedFormat('l, d F Y') }}
                             </span>
 
-                            <span class="text-slate-400">•</span>
-
-                            <span class="whitespace-nowrap">Tahun Ajaran 2026/2027</span>
+                    
                         </div>
 
                         {{-- NAMA GURU --}}
