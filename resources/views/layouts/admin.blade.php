@@ -6,7 +6,6 @@
         ['label' => 'Data Siswa',       'route' => 'admin.students.index',      'match' => 'admin.students.*',     'icon' => 'M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 013-3.87m6-4.13a4 4 0 11-8 0 4 4 0 018 0zm6 0a3 3 0 11-6 0'],
         ['label' => 'Data Kelas',       'route' => 'admin.classes.index',      'match' => 'admin.classes.*',     'icon' => 'M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6'],
         ['label' => 'Mata Pelajaran',   'route' => 'admin.subjects.index',      'match' => 'admin.subjects.*',     'icon' => 'M12 6.25v13m0-13C10.83 5.48 9.25 5 7.5 5S4.17 5.48 3 6.25v13C4.17 18.48 5.75 18 7.5 18s3.33.48 4.5 1.25m0-13C13.17 5.48 14.75 5 16.5 5c1.75 0 3.33.48 4.5 1.25v13C19.83 18.48 18.25 18 16.5 18c-1.75 0-3.33.48-4.5 1.25'],
-        ['label' => 'Jadwal Pelajaran', 'route' => 'admin.schedules.index',     'match' => 'admin.schedules.*',    'icon' => 'M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1z'],
         ['label' => 'Pengaturan',       'route' => 'profile.edit',           'match' => 'profile.*',         'icon' => 'M10.3 4.3a1.7 1.7 0 013.4 0 1.7 1.7 0 002.5 1l.1-.1a1.7 1.7 0 012.4 2.4l-.1.1a1.7 1.7 0 001 2.5 1.7 1.7 0 010 3.4 1.7 1.7 0 00-1 2.5l.1.1a1.7 1.7 0 01-2.4 2.4l-.1-.1a1.7 1.7 0 00-2.5 1 1.7 1.7 0 01-3.4 0 1.7 1.7 0 00-2.5-1l-.1.1a1.7 1.7 0 01-2.4-2.4l.1-.1a1.7 1.7 0 00-1-2.5 1.7 1.7 0 010-3.4 1.7 1.7 0 001-2.5l-.1-.1A1.7 1.7 0 016.3 5.2l.1.1a1.7 1.7 0 002.5-1z M12 9a3 3 0 100 6 3 3 0 000-6z'],
     ];
 @endphp

@@ -2,8 +2,8 @@
 
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
-
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\KeluhanController; 
 use App\Http\Controllers\Admin\GuruController;
 use App\Http\Controllers\Admin\StudentController;
 use App\Http\Controllers\SubjectController;
@@ -15,10 +15,31 @@ use App\Http\Controllers\Guru\GuruJadwalController;
 use App\Http\Controllers\Guru\GuruKelasController;
 use App\Http\Controllers\Guru\GuruAbsensiController;
 
+// Import Model untuk menghitung data di Dashboard Admin
+use App\Models\User;
+use App\Models\Student;
+use App\Models\SchoolClass;
+use App\Models\Subject;
+use App\Models\Keluhan;
+
 Route::get('/', function () {
     return redirect()->route('login');
 });
 
+// ==========================================
+// HALAMAN PUBLIK (BISA DIAKSES TANPA LOGIN)
+// ==========================================
+Route::get('/panduan', function () {
+    return view('panduan');
+})->name('panduan');
+
+Route::post('/kirim-keluhan', [KeluhanController::class, 'store'])
+    ->name('keluhan.store');
+
+
+// ==========================================
+// HALAMAN SETELAH LOGIN
+// ==========================================
 Route::middleware('auth')->group(function () {
 
     // Redirect dashboard berdasarkan role
@@ -44,9 +65,21 @@ Route::middleware('auth')->group(function () {
         ->name('admin.')
         ->group(function () {
 
-            // Dashboard Admin
+            // Dashboard Admin (Otomatis menghitung data dari database & mengambil keluhan)
             Route::get('/dashboard', function () {
-                return view('admin.dashboard');
+                $totalGuru   = User::where('role', 'guru')->count();
+                $totalSiswa  = Student::count();
+                $totalKelas  = SchoolClass::count();
+                $totalMapel  = Subject::count();
+                $keluhans    = Keluhan::latest()->get();
+
+                return view('admin.dashboard', compact(
+                    'totalGuru',
+                    'totalSiswa',
+                    'totalKelas',
+                    'totalMapel',
+                    'keluhans'
+                ));
             })->name('dashboard');
 
             // Manajemen Guru
@@ -62,7 +95,7 @@ Route::middleware('auth')->group(function () {
             // Manajemen Mata Pelajaran
             Route::resource('subjects', SubjectController::class);
 
-            // Manajemen Jadwal
+            // Manajemen Jadwal (Tetap dibiarkan agar menu sidebar jadwal tidak error jika belum dihapus)
             Route::resource('schedules', ScheduleController::class);
         });
 
@@ -184,6 +217,7 @@ Route::middleware('auth')->group(function () {
             Route::post('/nilai/komponen/{componentId}/finalisasi', [GradeController::class, 'finalize'])
                 ->name('grades.finalize');
         });
+
     // ==========================================
     // PROFIL PENGGUNA
     // ==========================================
