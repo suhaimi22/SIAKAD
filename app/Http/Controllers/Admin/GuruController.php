@@ -247,6 +247,8 @@ class GuruController extends Controller
             'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         ])->deleteFileAfterSend(true);
     }
+<<<<<<< HEAD
+=======
 
     public function import(Request $request)
     {
@@ -287,4 +289,5 @@ class GuruController extends Controller
 
         return back()->with('success', 'Data guru berhasil diimport!');
     }
+>>>>>>> 9351698357003ee6fd9712340be63a5334c66023
 }

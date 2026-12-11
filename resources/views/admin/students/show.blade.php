@@ -56,6 +56,29 @@
             overflow-wrap: anywhere;
         }
 
+        .status-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .status-aktif {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status-berhenti {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .status-alumni {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
         .detail-full {
             grid-column: span 2;
         }
@@ -163,6 +186,22 @@
                     <p class="detail-label">Kelas</p>
                     <p class="detail-value">
                         {{ $student->schoolClass->class_name ?? '-' }}
+                    </p>
+                </div>
+
+                <div class="detail-item">
+                    <p class="detail-label">Status Siswa</p>
+
+                    <p class="detail-value">
+                        @if($student->status === 'aktif')
+                            <span class="status-badge status-aktif">Aktif</span>
+                        @elseif($student->status === 'berhenti')
+                            <span class="status-badge status-berhenti">Berhenti</span>
+                        @elseif($student->status === 'alumni')
+                            <span class="status-badge status-alumni">Alumni</span>
+                        @else
+                            <span class="status-badge">Belum ditentukan</span>
+                        @endif
                     </p>
                 </div>
 

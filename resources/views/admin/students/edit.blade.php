@@ -234,12 +234,7 @@
                     <div class="form-group">
                         <label for="status">Status Siswa</label>
 
-                        <select
-                            id="status"
-                            name="status"
-                            class="form-control"
-                            required
-                        >
+                        <select id="status" name="status" class="form-control" required>
                             <option value="aktif" {{ old('status', $student->status) == 'aktif' ? 'selected' : '' }}>
                                 Aktif
                             </option>

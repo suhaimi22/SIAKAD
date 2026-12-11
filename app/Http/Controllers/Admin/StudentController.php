@@ -35,6 +35,7 @@ class StudentController extends Controller
             'birth_date' => 'nullable|date',
             'address' => 'nullable|string',
             'class_id' => 'required|exists:classes,id',
+            'status' => 'required|in:aktif,berhenti,alumni',
         ]);
 
         Student::create($validated);
@@ -71,6 +72,7 @@ class StudentController extends Controller
             'birth_date' => 'nullable|date',
             'address' => 'nullable|string',
             'class_id' => 'required|exists:classes,id',
+            'status' => 'required|in:aktif,berhenti,alumni',
         ]);
 
         $student->update($validated);
@@ -113,6 +115,7 @@ class StudentController extends Controller
                         <th style="padding: 8px;">Tanggal Lahir</th>
                         <th style="padding: 8px;">Alamat</th>
                         <th style="padding: 8px;">ID Kelas</th>
+                        <th style="padding: 8px;">Status Siswa</th>
                     </tr>
                 </thead>';
             echo '<tbody>';
@@ -124,7 +127,7 @@ class StudentController extends Controller
                 echo '<td style="padding: 6px;">' . e($student->gender) . '</td>';
                 echo '<td style="padding: 6px;">' . e($student->birth_date) . '</td>';
                 echo '<td style="padding: 6px;">' . e($student->address) . '</td>';
-                echo '<td style="padding: 6px;">' . e($student->class_id) . '</td>';
+                echo '<td style="padding: 6px;">' . e(ucfirst($student->status)) . '</td>';
                 echo '</tr>';
             }
 
