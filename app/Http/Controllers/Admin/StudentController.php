@@ -14,13 +14,21 @@ use Maatwebsite\Excel\Facades\Excel;
 
 class StudentController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         $students = Student::with('schoolClass')
+            ->when($request->search, function ($query, $search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('nis', 'like', "%{$search}%")
+                        ->orWhere('name', 'like', "%{$search}%");
+                });
+            })
             ->latest()
             ->get();
 
-        return view('admin.students.index', compact('students'));
+        $classes = SchoolClass::orderBy('class_name')->get();
+
+        return view('admin.students.index', compact('students', 'classes'));
     }
 
     public function create()
@@ -186,6 +194,7 @@ class StudentController extends Controller
                 echo '<td style="padding: 6px;">' . e($student->gender) . '</td>';
                 echo '<td style="padding: 6px;">' . e($student->birth_date) . '</td>';
                 echo '<td style="padding: 6px;">' . e($student->address) . '</td>';
+                echo '<td style="padding: 6px;">' . e($student->class_id) . '</td>';
                 echo '<td style="padding: 6px;">' . e(ucfirst($student->status)) . '</td>';
                 echo '</tr>';
             }

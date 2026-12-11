@@ -247,47 +247,4 @@ class GuruController extends Controller
             'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         ])->deleteFileAfterSend(true);
     }
-<<<<<<< HEAD
-=======
-
-    public function import(Request $request)
-    {
-        $request->validate(['file' => 'required|mimes:csv,txt']);
-
-        $path = $request->file('file')->getRealPath();
-        $lines = file($path, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
-        $delimiter = str_contains($lines[0] ?? '', ';') ? ';' : ',';
-
-        $file = fopen($path, 'r');
-        fgetcsv($file, 1000, $delimiter);
-
-        while (($row = fgetcsv($file, 1000, $delimiter)) !== false) {
-            if (count($row) < 3 || empty(trim($row[2]))) continue;
-
-            $nip   = trim($row[0]);
-            $nama  = trim($row[1]);
-            $email = trim($row[2]);
-
-            $user = User::updateOrCreate(
-                ['email' => $email],
-                [
-                    'name'     => $nama,
-                    'role'     => 'guru',
-                    'password' => bcrypt('password123'),
-                ]
-            );
-
-            Teacher::updateOrCreate(
-                ['user_id' => $user->id],
-                [
-                    'nip'  => ($nip !== '' && $nip !== '-') ? $nip : null,
-                    'name' => $nama,
-                ]
-            );
-        }
-        fclose($file);
-
-        return back()->with('success', 'Data guru berhasil diimport!');
-    }
->>>>>>> 9351698357003ee6fd9712340be63a5334c66023
 }
