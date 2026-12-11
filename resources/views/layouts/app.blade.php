@@ -59,7 +59,12 @@
 
                     {{-- JUDUL HALAMAN --}}
                     <h1 class="font-title text-2xl font-semibold text-[#17243a]">
-                        {{ $title ?? 'Dashboard' }}
+                        {{-- DIUBAH (1 dari 3): judul bisa dari @section('title') atau $title --}}
+                        @hasSection('title')
+                            @yield('title')
+                        @else
+                            {{ $title ?? 'Dashboard' }}
+                        @endif
                     </h1>
 
                     {{-- BAGIAN KANAN --}}
@@ -107,7 +112,9 @@
 
                 {{-- KONTEN HALAMAN --}}
                 <main class="p-6 md:p-8">
-                    {{ $slot }}
+                    {{-- DIUBAH (2 dari 3): terima <x-app-layout> ($slot) dan @extends (@yield) --}}
+                    {{ $slot ?? '' }}
+                    @yield('content')
                 </main>
 
             </div>
@@ -129,7 +136,9 @@
             @endisset
 
             <main>
-                {{ $slot }}
+                {{-- DIUBAH (3 dari 3): sama seperti di atas --}}
+                {{ $slot ?? '' }}
+                @yield('content')
             </main>
 
         </div>
