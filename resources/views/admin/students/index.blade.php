@@ -129,6 +129,21 @@
                     </table>
                 </div>
 
+                {{-- Export dan Import --}}
+                    <div class="mt-6 flex flex-wrap items-center justify-end gap-3">
+
+                        <a href="{{ route('admin.students.export') }}"
+                        class="bg-green-600 hover:bg-green-700 text-white px-4 py-2.5 rounded-lg text-sm font-semibold shadow-sm transition">
+                            📥 Export Excel
+                        </a>
+
+                        <button type="button"
+                                onclick="document.getElementById('modalImportMurid').classList.remove('hidden')"
+                                class="bg-yellow-400 hover:bg-yellow-500 text-blue-950 px-4 py-2.5 rounded-lg text-sm font-bold shadow-sm transition">
+                            📤 Import Excel
+                        </button>
+
+                    </div>
             </div>
         </div>
     </div>

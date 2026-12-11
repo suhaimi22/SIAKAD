@@ -109,7 +109,25 @@ class GuruController extends Controller
             ->with('success', 'Data guru berhasil dihapus!');
     }
 
-    // 5. EXPORT & IMPORT EXCEL (Sudah sinkron ke kedua tabel)
+        // 5. TAMPILKAN DETAIL GURU
+        public function show($id)
+        {
+            $teacher = User::with('teacher')
+                ->where('role', 'guru')
+                ->findOrFail($id);
+
+            // Gabungkan data profil dari tabel teachers agar bisa dipanggil langsung lewat $teacher
+            $teacher->nip       = $teacher->teacher->nip ?? '-';
+            $teacher->phone     = $teacher->teacher->phone ?? '-';
+            $teacher->gender    = $teacher->teacher->gender ?? '-';
+            $teacher->address   = $teacher->teacher->address ?? '-';
+            $teacher->schedules = $teacher->teacher->schedules ?? collect();
+
+            return view('admin.guru.show', compact('teacher'));
+        }
+
+
+    // 6. EXPORT & IMPORT EXCEL (Sudah sinkron ke kedua tabel)
     public function export()
     {
         $gurus = User::with('teacher')->where('role', 'guru')->get();
