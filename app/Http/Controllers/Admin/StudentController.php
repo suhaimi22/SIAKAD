@@ -156,7 +156,7 @@ class StudentController extends Controller
             ->with('success', 'Data murid berhasil dihapus.');
     }
 
-    public function export()
+        public function export()
     {
         $students = Student::with('schoolClass')->get();
         $filename = 'Data-Siswa-SIAKAD.xls';
@@ -170,32 +170,35 @@ class StudentController extends Controller
         ];
 
         $callback = function () use ($students) {
+            // Semua sel (judul dan isi) rata tengah, horizontal dan vertikal
+            $tengah = 'text-align: center; vertical-align: middle;';
+
             echo '<html xmlns:x="urn:schemas-microsoft-com:office:excel">';
             echo '<head><meta http-equiv="Content-Type" content="text/html; charset=utf-8"></head>';
             echo '<body>';
             echo '<table border="1" style="border-collapse: collapse; width: 100%;">';
             echo '<thead>
                     <tr style="background-color: #1E325C; color: #ffffff; font-weight: bold;">
-                        <th style="padding: 8px;">NIS</th>
-                        <th style="padding: 8px;">Nama Siswa</th>
-                        <th style="padding: 8px;">Jenis Kelamin</th>
-                        <th style="padding: 8px;">Tanggal Lahir</th>
-                        <th style="padding: 8px;">Alamat</th>
-                        <th style="padding: 8px;">ID Kelas</th>
-                        <th style="padding: 8px;">Status Siswa</th>
+                        <th style="padding: 8px; ' . $tengah . '">NIS</th>
+                        <th style="padding: 8px; ' . $tengah . '">Nama Siswa</th>
+                        <th style="padding: 8px; ' . $tengah . '">Jenis Kelamin</th>
+                        <th style="padding: 8px; ' . $tengah . '">Tanggal Lahir</th>
+                        <th style="padding: 8px; ' . $tengah . '">Alamat</th>
+                        <th style="padding: 8px; ' . $tengah . '">ID Kelas</th>
+                        <th style="padding: 8px; ' . $tengah . '">Status Siswa</th>
                     </tr>
                 </thead>';
             echo '<tbody>';
 
             foreach ($students as $student) {
                 echo '<tr>';
-                echo '<td style="padding: 6px; mso-number-format:\@;">' . e($student->nis) . '</td>';
-                echo '<td style="padding: 6px;">' . e($student->name) . '</td>';
-                echo '<td style="padding: 6px;">' . e($student->gender) . '</td>';
-                echo '<td style="padding: 6px;">' . e($student->birth_date) . '</td>';
-                echo '<td style="padding: 6px;">' . e($student->address) . '</td>';
-                echo '<td style="padding: 6px;">' . e($student->class_id) . '</td>';
-                echo '<td style="padding: 6px;">' . e(ucfirst($student->status)) . '</td>';
+                echo '<td style="padding: 6px; ' . $tengah . ' mso-number-format:\@;">' . e($student->nis) . '</td>';
+                echo '<td style="padding: 6px; ' . $tengah . '">' . e($student->name) . '</td>';
+                echo '<td style="padding: 6px; ' . $tengah . '">' . e($student->gender) . '</td>';
+                echo '<td style="padding: 6px; ' . $tengah . '">' . e($student->birth_date) . '</td>';
+                echo '<td style="padding: 6px; ' . $tengah . '">' . e($student->address) . '</td>';
+                echo '<td style="padding: 6px; ' . $tengah . '">' . e($student->class_id) . '</td>';
+                echo '<td style="padding: 6px; ' . $tengah . '">' . e(ucfirst($student->status)) . '</td>';
                 echo '</tr>';
             }
 
