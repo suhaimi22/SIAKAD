@@ -162,7 +162,7 @@ class GuruController extends Controller
             $sheet .= '<row r="' . $r . '">';
             foreach ($row as $c => $value) {
                 $ref   = chr(65 + $c) . $r;
-                $style = ($r === 1) ? 2 : 1; // 2 = header (tebal + tengah + abu-abu), 1 = isi (tengah)
+                $style = ($r === 1) ? 2 : 1; // 2 = header (tebal putih + tengah + navy), 1 = isi (tengah)
                 $sheet .= '<c r="' . $ref . '" s="' . $style . '" t="inlineStr"><is><t xml:space="preserve">'
                     . htmlspecialchars($value, ENT_XML1 | ENT_QUOTES, 'UTF-8')
                     . '</t></is></c>';
@@ -247,8 +247,6 @@ class GuruController extends Controller
             'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         ])->deleteFileAfterSend(true);
     }
-<<<<<<< HEAD
-=======
 
     public function import(Request $request)
     {
@@ -289,5 +287,4 @@ class GuruController extends Controller
 
         return back()->with('success', 'Data guru berhasil diimport!');
     }
->>>>>>> 9351698357003ee6fd9712340be63a5334c66023
 }
