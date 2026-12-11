@@ -109,6 +109,7 @@ class StudentImport implements ToCollection, WithHeadingRow
                 'birth_date' => $birthDate,
                 'address' => $address !== '' ? $address : null,
                 'class_id' => $this->classId,
+                'status' => 'aktif',
             ];
         }
 
