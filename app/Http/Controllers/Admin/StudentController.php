@@ -35,6 +35,7 @@ class StudentController extends Controller
             'birth_date' => 'nullable|date',
             'address' => 'nullable|string',
             'class_id' => 'required|exists:classes,id',
+            'status' => 'required|in:aktif,berhenti,alumni',
         ]);
 
         Student::create($validated);
@@ -71,6 +72,7 @@ class StudentController extends Controller
             'birth_date' => 'nullable|date',
             'address' => 'nullable|string',
             'class_id' => 'required|exists:classes,id',
+            'status' => 'required|in:aktif,berhenti,alumni',
         ]);
 
         $student->update($validated);

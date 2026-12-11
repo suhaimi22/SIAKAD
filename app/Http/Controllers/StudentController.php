@@ -34,7 +34,7 @@ class StudentController extends Controller
         return view('students.create', compact('classes'));
     }
 
-    // Menyimpan data siswa
+    // Menyimpan data siswa baru
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -50,7 +50,7 @@ class StudentController extends Controller
         Student::create($validated);
 
         return redirect()
-            ->route('students.index')
+            ->route('admin.students.index')
             ->with('success', 'Data siswa berhasil ditambahkan.');
     }
 
@@ -94,7 +94,7 @@ class StudentController extends Controller
         $student->update($validated);
 
         return redirect()
-            ->route('students.index')
+            ->route('admin.students.index')
             ->with('success', 'Data siswa berhasil diperbarui.');
     }
 
@@ -105,7 +105,7 @@ class StudentController extends Controller
         $student->delete();
 
         return redirect()
-            ->route('students.index')
+            ->route('admin.students.index')
             ->with('success', 'Data siswa berhasil dihapus.');
     }
 }
