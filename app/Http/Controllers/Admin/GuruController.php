@@ -31,6 +31,29 @@ class GuruController extends Controller
         return view('admin.guru.index', compact('gurus'));
     }
 
+    // 1b. FORM TAMBAH GURU (halaman resources/views/admin/guru/create.blade.php)
+    public function create()
+    {
+        return view('admin.guru.create');
+    }
+
+    // 1c. DETAIL GURU (view show lama memakai route teachers yang sudah tidak ada,
+    //     jadi diarahkan ke halaman edit)
+    public function show($id)
+    {
+        return redirect()->route('admin.guru.edit', $id);
+    }
+
+    // 1d. FORM EDIT GURU (halaman resources/views/admin/guru/edit.blade.php)
+    public function edit($id)
+    {
+        $guru = User::with('teacher')
+            ->where('role', 'guru')
+            ->findOrFail($id);
+
+        return view('admin.guru.edit', compact('guru'));
+    }
+
     // 2. TAMBAH GURU BARU (Simpan ke users + teachers sekaligus)
     public function store(Request $request)
     {
@@ -114,8 +137,7 @@ class GuruController extends Controller
     {
         $gurus = User::with('teacher')->where('role', 'guru')->get();
 
-        // Baris data: header + isi. Semua sel ditulis sebagai TEKS,
-        // sehingga NIP tidak berubah menjadi 2.21013E+12
+        // Semua sel ditulis sebagai TEKS agar NIP tidak berubah menjadi 2.21013E+12
         $rows = [['NIP', 'Nama Lengkap', 'Email']];
         foreach ($gurus as $guru) {
             $nip = $guru->teacher->nip ?? null;
@@ -127,7 +149,6 @@ class GuruController extends Controller
             ];
         }
 
-        // Susun isi sheet (XLSX)
         $sheet = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
             . '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
             . '<cols>'
@@ -141,7 +162,7 @@ class GuruController extends Controller
             $sheet .= '<row r="' . $r . '">';
             foreach ($row as $c => $value) {
                 $ref   = chr(65 + $c) . $r;
-                $style = ($r === 1) ? 2 : 1; // 2 = header (tebal + tengah), 1 = isi (tengah)
+                $style = ($r === 1) ? 2 : 1; // 2 = header (tebal + tengah + abu-abu), 1 = isi (tengah)
                 $sheet .= '<c r="' . $ref . '" s="' . $style . '" t="inlineStr"><is><t xml:space="preserve">'
                     . htmlspecialchars($value, ENT_XML1 | ENT_QUOTES, 'UTF-8')
                     . '</t></is></c>';
@@ -177,20 +198,28 @@ class GuruController extends Controller
             . '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'
             . '</Relationships>';
 
-        // Gaya sel: posisi tengah (horizontal & vertikal), header tebal, format teks
+        // Gaya sel: posisi tengah (horizontal & vertikal), header tebal putih + latar navy, garis pemisah, format teks
         $styles = $xmlHead
             . '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
-            . '<fonts count="2">'
+            . '<fonts count="3">'
             . '<font><sz val="11"/><name val="Calibri"/></font>'
             . '<font><b/><sz val="11"/><name val="Calibri"/></font>'
+            . '<font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>'
             . '</fonts>'
-            . '<fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills>'
-            . '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>'
+            . '<fills count="3">'
+            . '<fill><patternFill patternType="none"/></fill>'
+            . '<fill><patternFill patternType="gray125"/></fill>'
+            . '<fill><patternFill patternType="solid"><fgColor rgb="FF1F3864"/><bgColor indexed="64"/></patternFill></fill>'
+            . '</fills>'
+            . '<borders count="2">'
+            . '<border><left/><right/><top/><bottom/><diagonal/></border>'
+            . '<border><left style="thin"><color auto="1"/></left><right style="thin"><color auto="1"/></right><top style="thin"><color auto="1"/></top><bottom style="thin"><color auto="1"/></bottom><diagonal/></border>'
+            . '</borders>'
             . '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
             . '<cellXfs count="3">'
             . '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
-            . '<xf numFmtId="49" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'
-            . '<xf numFmtId="49" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'
+            . '<xf numFmtId="49" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'
+            . '<xf numFmtId="49" fontId="2" fillId="2" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'
             . '</cellXfs>'
             . '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>'
             . '</styleSheet>';
