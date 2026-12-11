@@ -231,6 +231,32 @@
                             <p class="form-error">{{ $message }}</p>
                         @enderror
                     </div>
+                    <div class="form-group">
+                        <label for="status">Status Siswa</label>
+
+                        <select
+                            id="status"
+                            name="status"
+                            class="form-control"
+                            required
+                        >
+                            <option value="aktif" {{ old('status', $student->status) == 'aktif' ? 'selected' : '' }}>
+                                Aktif
+                            </option>
+
+                            <option value="berhenti" {{ old('status', $student->status) == 'berhenti' ? 'selected' : '' }}>
+                                Berhenti
+                            </option>
+
+                            <option value="alumni" {{ old('status', $student->status) == 'alumni' ? 'selected' : '' }}>
+                                Alumni
+                            </option>
+                        </select>
+
+                        @error('status')
+                            <p class="form-error">{{ $message }}</p>
+                        @enderror
+                    </div> 
 
                 </div>
 
