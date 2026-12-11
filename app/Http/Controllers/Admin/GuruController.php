@@ -113,7 +113,6 @@ class GuruController extends Controller
     public function export()
     {
         $gurus = User::with('teacher')->where('role', 'guru')->get();
-<<<<<<< HEAD
 
         // Baris data: header + isi. Semua sel ditulis sebagai TEKS,
         // sehingga NIP tidak berubah menjadi 2.21013E+12
@@ -150,45 +149,6 @@ class GuruController extends Controller
             $sheet .= '</row>';
         }
         $sheet .= '</sheetData></worksheet>';
-=======
-        $filename = 'Data-Guru-SIAKAD.xls';
-
-        $headers = [
-            'Content-Type'        => 'application/vnd.ms-excel; charset=utf-8',
-            'Content-Disposition' => "attachment; filename=\"$filename\"",
-            'Pragma'              => 'no-cache',
-            'Cache-Control'       => 'must-revalidate, post-check=0, pre-check=0',
-            'Expires'             => '0',
-        ];
-
-        $callback = function () use ($gurus) {
-            echo '<html xmlns:x="urn:schemas-microsoft-com:office:excel">';
-            echo '<head><meta http-equiv="Content-Type" content="text/html; charset=utf-8"></head>';
-            echo '<body>';
-            echo '<table border="1" style="border-collapse: collapse; width: 100%;">';
-            echo '<thead>
-                    <tr style="background-color: #1E325C; color: #ffffff; font-weight: bold;">
-                        <th style="padding: 8px;">NIP</th>
-                        <th style="padding: 8px;">Nama Lengkap</th>
-                        <th style="padding: 8px;">Email</th>
-                    </tr>
-                </thead>';
-            echo '<tbody>';
-
-            foreach ($gurus as $guru) {
-                $nip = $guru->teacher->nip ?? ($guru->nip ?? '-');
-                echo '<tr>';
-                // Tanda petik satu atau mso-number-format:\@ mencegah NIP panjang berubah jadi angka ilmiah (E+17) di Excel
-                echo '<td style="padding: 6px; mso-number-format:\@;">' . e($nip) . '</td>';
-                echo '<td style="padding: 6px;">' . e($guru->name) . '</td>';
-                echo '<td style="padding: 6px;">' . e($guru->email) . '</td>';
-                echo '</tr>';
-            }
-
-            echo '</tbody></table>';
-            echo '</body></html>';
-        };
->>>>>>> 5319f7f624feb37f8fb1ad3620fd5d66b9849728
 
         $xmlHead = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
 
@@ -258,7 +218,6 @@ class GuruController extends Controller
             'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         ])->deleteFileAfterSend(true);
     }
-<<<<<<< HEAD
 
     public function import(Request $request)
     {
@@ -299,6 +258,4 @@ class GuruController extends Controller
 
         return back()->with('success', 'Data guru berhasil diimport!');
     }
-=======
->>>>>>> 5319f7f624feb37f8fb1ad3620fd5d66b9849728
 }
