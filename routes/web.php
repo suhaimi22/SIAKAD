@@ -90,18 +90,12 @@ Route::middleware('auth')->group(function () {
             Route::resource('guru', GuruController::class);
 
             // Export & Import Siswa
-            Route::get('students/export', [StudentController::class, 'export'])
-                ->name('students.export');
-
-            Route::get('students/template', [StudentController::class, 'downloadTemplate'])
-                ->name('students.template');
-
-            Route::post('students/import', [StudentController::class, 'import'])
-                ->name('students.import');
+            Route::get('students/export', [StudentController::class, 'export'])->name('students.export');
+            Route::post('students/import', [StudentController::class, 'import'])->name('students.import');
+            Route::get('students/template', [StudentController::class, 'downloadTemplate'])->name('students.template');
 
             // Manajemen Siswa
             Route::resource('students', StudentController::class);
-
             // Manajemen Kelas
             Route::resource('classes', SchoolClassController::class);
 

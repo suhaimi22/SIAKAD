@@ -18,10 +18,10 @@
                         </p>
                     </div>
                     <div class="flex items-center gap-2.5">
-                        <a href="{{ route('admin.teachers.index') }}" class="bg-[#6B7280] hover:bg-[#4B5563] text-white font-medium text-sm px-4 py-2.5 rounded-lg transition">
+                        <a href="{{ route('admin.guru.index') }}" class="bg-[#6B7280] hover:bg-[#4B5563] text-white font-medium text-sm px-4 py-2.5 rounded-lg transition">
                             Kembali
                         </a>
-                        <a href="{{ route('admin.teachers.edit', $teacher->id) }}" class="bg-[#EAB308] hover:bg-[#CA8A04] text-white font-medium text-sm px-4 py-2.5 rounded-lg transition">
+                        <a href="{{ route('admin.guru.edit', $teacher->id) }}" class="bg-[#EAB308] hover:bg-[#CA8A04] text-white font-medium text-sm px-4 py-2.5 rounded-lg transition">
                             Edit Data
                         </a>
                     </div>
