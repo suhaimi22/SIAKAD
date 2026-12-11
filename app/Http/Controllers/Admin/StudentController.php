@@ -16,21 +16,15 @@ class StudentController extends Controller
     // 1. MENAMPILKAN DATA SISWA + PENCARIAN
     public function index(Request $request)
     {
-        $search = $request->search;
-
         $students = Student::with('schoolClass')
-            ->when($search, function ($query, $search) {
+            ->when($request->search, function ($query, $search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('nis', 'like', "%{$search}%")
-                        ->orWhere('name', 'like', "%{$search}%")
-                        ->orWhereHas('schoolClass', function ($class) use ($search) {
-                            $class->where('class_name', 'like', "%{$search}%");
-                        });
+                        ->orWhere('name', 'like', "%{$search}%");
                 });
             })
             ->latest()
-            ->paginate(10)
-            ->withQueryString();
+            ->get();
 
         $classes = SchoolClass::orderBy('class_name')->get();
 
@@ -49,13 +43,13 @@ class StudentController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'nis'        => 'required|string|max:30|unique:students,nis',
-            'name'       => 'required|string|max:100',
-            'gender'     => 'required|in:L,P',
+            'nis' => 'required|string|max:30|unique:students,nis',
+            'name' => 'required|string|max:100',
+            'gender' => 'required|in:L,P',
             'birth_date' => 'nullable|date',
-            'address'    => 'nullable|string',
-            'class_id'   => 'required|exists:classes,id',
-            'status'     => 'required|in:aktif,berhenti,alumni',
+            'address' => 'nullable|string',
+            'class_id' => 'required|exists:classes,id',
+            'status' => 'required|in:aktif,berhenti,alumni',
         ]);
 
         Student::create($validated);
@@ -90,12 +84,12 @@ class StudentController extends Controller
                 'max:30',
                 Rule::unique('students', 'nis')->ignore($student->id),
             ],
-            'name'       => 'required|string|max:100',
-            'gender'     => 'required|in:L,P',
+            'name' => 'required|string|max:100',
+            'gender' => 'required|in:L,P',
             'birth_date' => 'nullable|date',
-            'address'    => 'nullable|string',
-            'class_id'   => 'required|exists:classes,id',
-            'status'     => 'required|in:aktif,berhenti,alumni',
+            'address' => 'nullable|string',
+            'class_id' => 'required|exists:classes,id',
+            'status' => 'required|in:aktif,berhenti,alumni',
         ]);
 
         $student->update($validated);
@@ -116,21 +110,9 @@ class StudentController extends Controller
     // 8. DOWNLOAD TEMPLATE IMPORT
     public function downloadTemplate()
     {
-        $excel = 'Maatwebsite\\Excel\\Facades\\Excel';
-        $exportClass = 'App\\Exports\\StudentTemplateExport';
-
-        // Menggunakan Laravel Excel jika tersedia
-        if (class_exists($excel) && class_exists($exportClass)) {
-            return $excel::download(
-                new $exportClass(),
-                'template_siswa_SIAKAD.xlsx'
-            );
-        }
-
-        // Cadangan template CSV tanpa package tambahan
         $callback = function () {
             echo "\xEF\xBB\xBF";
-            echo "NIS;Nama Murid;Jenis Kelamin (L/P);Tanggal Lahir (YYYY-MM-DD);Alamat\r\n";
+            echo "NIS;Nama Siswa;Jenis Kelamin (L/P);Tanggal Lahir (YYYY-MM-DD);Alamat\r\n";
             echo "12345;Contoh Nama;L;2010-05-17;Jl. Contoh No. 1\r\n";
         };
 
@@ -145,33 +127,16 @@ class StudentController extends Controller
     {
         $validated = $request->validate([
             'class_id' => 'required|exists:classes,id',
-            'file' => 'required|file|mimes:xlsx,xls,csv,txt|max:5120',
+            'file' => 'required|file|mimes:xlsx,csv,txt|max:5120',
         ], [
             'class_id.required' => 'Silakan pilih kelas tujuan.',
             'class_id.exists' => 'Kelas yang dipilih tidak ditemukan.',
-            'file.required' => 'Silakan pilih file Excel terlebih dahulu.',
-            'file.mimes' => 'File harus berformat XLSX, XLS, atau CSV.',
+            'file.required' => 'Silakan pilih file terlebih dahulu.',
+            'file.mimes' => 'File harus berformat XLSX atau CSV.',
             'file.max' => 'Ukuran file maksimal 5 MB.',
         ]);
 
-        $classId = (int) $validated['class_id'];
-
-        $excel = 'Maatwebsite\\Excel\\Facades\\Excel';
-        $importClass = 'App\\Imports\\StudentImport';
-
         try {
-            // Menggunakan Laravel Excel jika tersedia
-            if (class_exists($excel) && class_exists($importClass)) {
-                $excel::import(
-                    new $importClass($classId),
-                    $request->file('file')
-                );
-
-                return redirect()->route('admin.students.index')
-                    ->with('success', 'Data siswa berhasil diimpor.');
-            }
-
-            // Cadangan import manual tanpa Laravel Excel
             $ext = strtolower(
                 $request->file('file')->getClientOriginalExtension()
             );
@@ -181,7 +146,10 @@ class StudentController extends Controller
                 $ext
             );
 
-            [$imported, $skipped] = $this->saveRows($rows, $classId);
+            [$imported, $skipped] = $this->saveRows(
+                $rows,
+                (int) $validated['class_id']
+            );
 
             return redirect()->route('admin.students.index')
                 ->with(
@@ -195,20 +163,6 @@ class StudentController extends Controller
                 ->withInput();
 
         } catch (\Throwable $e) {
-            if (method_exists($e, 'failures')) {
-                $pesan = collect($e->failures())
-                    ->map(function ($failure) {
-                        return 'Baris ' . $failure->row() . ': '
-                            . implode(', ', $failure->errors());
-                    })
-                    ->take(5)
-                    ->implode(' | ');
-
-                return back()
-                    ->withErrors(['file' => $pesan])
-                    ->withInput();
-            }
-
             report($e);
 
             return back()
@@ -226,7 +180,6 @@ class StudentController extends Controller
             ->orderBy('name')
             ->get();
 
-        // Judul kolom
         $rows = [
             [
                 'NIS',
@@ -236,10 +189,9 @@ class StudentController extends Controller
                 'Alamat',
                 'Kelas',
                 'Status Siswa',
-            ]
+            ],
         ];
 
-        // Memasukkan data siswa
         foreach ($students as $student) {
             $rows[] = [
                 (string) $student->nis,
@@ -274,8 +226,6 @@ class StudentController extends Controller
 
             foreach ($row as $c => $value) {
                 $ref = chr(65 + $c) . $r;
-
-                // Style 2 untuk header, style 1 untuk isi
                 $style = ($r === 1) ? 2 : 1;
 
                 $sheet .= '<c r="' . $ref . '" s="' . $style . '" t="inlineStr"><is><t xml:space="preserve">'
@@ -319,7 +269,7 @@ class StudentController extends Controller
             . '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'
             . '</Relationships>';
 
-        // Tampilan Excel sama seperti Export Guru
+        // Tampilan Excel seperti Export Guru
         $styles = $xmlHead
             . '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
             . '<fonts count="3">'
@@ -365,7 +315,6 @@ class StudentController extends Controller
 
         $zip->close();
 
-        // Membersihkan output sebelum mengirim file
         while (ob_get_level() > 0) {
             ob_end_clean();
         }
@@ -428,11 +377,11 @@ class StudentController extends Controller
                 $student = Student::firstOrNew(['nis' => $nis]);
 
                 $student->fill([
-                    'name'       => $nama,
-                    'gender'     => $gender,
+                    'name' => $nama,
+                    'gender' => $gender,
                     'birth_date' => $birthDate,
-                    'address'    => $address !== '' ? $address : null,
-                    'class_id'   => $classId,
+                    'address' => $address !== '' ? $address : null,
+                    'class_id' => $classId,
                 ]);
 
                 if (!$student->exists) {
@@ -476,12 +425,12 @@ class StudentController extends Controller
             return $rows;
         }
 
-        if ($ext === 'xlsx' && class_exists(\ZipArchive::class)) {
+        if ($ext === 'xlsx') {
             return $this->readXlsx($path);
         }
 
         throw ValidationException::withMessages([
-            'file' => 'Format file ini belum didukung tanpa paket tambahan. Gunakan file XLSX atau CSV.',
+            'file' => 'Format file belum didukung. Gunakan XLSX atau CSV.',
         ]);
     }
 
@@ -535,11 +484,12 @@ class StudentController extends Controller
             ]);
         }
 
-        foreach ($sheet->sheetData->row as $row) {
+        $rowNodes = $sheet->xpath('//*[local-name()="sheetData"]/*[local-name()="row"]');
+
+        foreach ($rowNodes as $row) {
             $data = [];
 
-            foreach ($row->c as $cell) {
-                // Mengubah huruf kolom menjadi indeks angka
+            foreach ($row->xpath('./*[local-name()="c"]') as $cell) {
                 $letters = preg_replace('/\d+/', '', (string) $cell['r']);
 
                 $index = 0;
@@ -557,7 +507,7 @@ class StudentController extends Controller
                 } elseif ($type === 'inlineStr') {
                     $value = '';
 
-                    foreach ($cell->is->xpath('.//*[local-name()="t"]') as $t) {
+                    foreach ($cell->xpath('.//*[local-name()="t"]') as $t) {
                         $value .= (string) $t;
                     }
                 } else {
