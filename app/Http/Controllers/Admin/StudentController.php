@@ -1,48 +1,38 @@
 <?php
-
+ 
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Student;
 use App\Models\SchoolClass;
-use Carbon\Carbon;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use App\Exports\StudentTemplateExport;
+use App\Imports\StudentImport;
 use Illuminate\Validation\ValidationException;
+use Maatwebsite\Excel\Facades\Excel;
 
 class StudentController extends Controller
 {
-    // Kelas-kelas dari paket Laravel Excel (dipakai jika paketnya terpasang)
-    private const EXCEL_FACADE    = 'Maatwebsite\\Excel\\Facades\\Excel';
-    private const IMPORT_CLASS    = 'App\\Imports\\StudentImport';
-    private const TEMPLATE_EXPORT = 'App\\Exports\\StudentTemplateExport';
-
-    // 1. TAMPILKAN DATA MURID + PENCARIAN
+    // 1. MENAMPILKAN DATA SISWA
     public function index(Request $request)
     {
-        $search = $request->search;
-
         $students = Student::with('schoolClass')
-            ->when($search, function ($query, $search) {
+            ->when($request->search, function ($query, $search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('nis', 'like', "%{$search}%")
-                        ->orWhere('name', 'like', "%{$search}%")
-                        ->orWhereHas('schoolClass', function ($class) use ($search) {
-                            $class->where('class_name', 'like', "%{$search}%");
-                        });
+                        ->orWhere('name', 'like', "%{$search}%");
                 });
             })
             ->latest()
-            ->paginate(10)
-            ->withQueryString();
+            ->get();
 
         $classes = SchoolClass::orderBy('class_name')->get();
 
         return view('admin.students.index', compact('students', 'classes'));
     }
 
-    // 2. FORM TAMBAH MURID
+    // 2. FORM TAMBAH SISWA
     public function create()
     {
         $classes = SchoolClass::orderBy('class_name')->get();
@@ -50,17 +40,73 @@ class StudentController extends Controller
         return view('admin.students.create', compact('classes'));
     }
 
-    // 3. SIMPAN DATA MURID
+    // 3. DOWNLOAD TEMPLATE EXCEL
+    public function downloadTemplate()
+    {
+        return Excel::download(
+            new StudentTemplateExport(),
+            'template_siswa_SIAKAD.xlsx'
+        );
+    }
+
+    // 4. IMPORT DATA SISWA
+    public function import(Request $request)
+    {
+        $validated = $request->validate([
+            'class_id' => 'required|exists:classes,id',
+            'file' => [
+                'required',
+                'file',
+                'mimes:xlsx,xls,csv',
+                'max:5120',
+            ],
+        ], [
+            'class_id.required' => 'Silakan pilih kelas tujuan.',
+            'class_id.exists' => 'Kelas yang dipilih tidak ditemukan.',
+            'file.required' => 'Silakan pilih file Excel terlebih dahulu.',
+            'file.mimes' => 'File harus berformat XLSX, XLS, atau CSV.',
+            'file.max' => 'Ukuran file maksimal 5 MB.',
+        ]);
+
+        try {
+            Excel::import(
+                new StudentImport((int) $validated['class_id']),
+                $request->file('file')
+            );
+
+            return redirect()
+                ->route('admin.students.index')
+                ->with('success', 'Data siswa berhasil diimpor.');
+
+        } catch (ValidationException $e) {
+            return redirect()
+                ->back()
+                ->withErrors($e->errors())
+                ->withInput();
+
+        } catch (\Throwable $e) {
+            report($e);
+
+            return redirect()
+                ->back()
+                ->withErrors([
+                    'file' => 'Terjadi kesalahan saat membaca file. Periksa kembali format dan isi Excel.',
+                ])
+                ->withInput();
+        }
+    }
+
+    // 5. MENAMBAH DATA SISWA
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'nis'        => 'required|string|max:30|unique:students,nis',
-            'name'       => 'required|string|max:100',
-            'gender'     => 'required|in:L,P',
+            'nis' => 'required|string|max:30|unique:students,nis',
+            'name' => 'required|string|max:100',
+            'gender' => 'required|in:L,P',
             'birth_date' => 'nullable|date',
-            'address'    => 'nullable|string',
-            'class_id'   => 'required|exists:classes,id',
-            'status'     => 'required|in:aktif,berhenti,alumni',
+            'address' => 'nullable|string',
+            'class_id' => 'required|exists:classes,id',
+            'status' => 'required|in:aktif,berhenti,alumni',
         ]);
 
         Student::create($validated);
@@ -69,7 +115,7 @@ class StudentController extends Controller
             ->with('success', 'Data murid berhasil ditambahkan.');
     }
 
-    // 4. TAMPILKAN DETAIL MURID
+    // 6. DETAIL SISWA
     public function show(Student $student)
     {
         $student->load('schoolClass');
@@ -77,7 +123,7 @@ class StudentController extends Controller
         return view('admin.students.show', compact('student'));
     }
 
-    // 5. FORM EDIT MURID
+    // 7. FORM EDIT SISWA
     public function edit(Student $student)
     {
         $classes = SchoolClass::orderBy('class_name')->get();
@@ -85,7 +131,7 @@ class StudentController extends Controller
         return view('admin.students.edit', compact('student', 'classes'));
     }
 
-    // 6. UPDATE DATA MURID
+    // 8. UPDATE DATA SISWA
     public function update(Request $request, Student $student)
     {
         $validated = $request->validate([
@@ -95,12 +141,12 @@ class StudentController extends Controller
                 'max:30',
                 Rule::unique('students', 'nis')->ignore($student->id),
             ],
-            'name'       => 'required|string|max:100',
-            'gender'     => 'required|in:L,P',
+            'name' => 'required|string|max:100',
+            'gender' => 'required|in:L,P',
             'birth_date' => 'nullable|date',
-            'address'    => 'nullable|string',
-            'class_id'   => 'required|exists:classes,id',
-            'status'     => 'required|in:aktif,berhenti,alumni',
+            'address' => 'nullable|string',
+            'class_id' => 'required|exists:classes,id',
+            'status' => 'required|in:aktif,berhenti,alumni',
         ]);
 
         $student->update($validated);
@@ -109,7 +155,7 @@ class StudentController extends Controller
             ->with('success', 'Data murid berhasil diperbarui.');
     }
 
-    // 7. HAPUS DATA MURID
+    // 9. HAPUS DATA SISWA
     public function destroy(Student $student)
     {
         $student->delete();
@@ -118,306 +164,155 @@ class StudentController extends Controller
             ->with('success', 'Data murid berhasil dihapus.');
     }
 
-    // 8. EXPORT DATA MURID KE EXCEL
+    // 10. EXPORT DATA SISWA KE EXCEL
     public function export()
     {
         $students = Student::with('schoolClass')
             ->orderBy('name')
             ->get();
 
-        $filename = 'Data-Siswa-SIAKAD.xls';
-
-        $headers = [
-            'Content-Type'        => 'application/vnd.ms-excel; charset=utf-8',
-            'Content-Disposition' => "attachment; filename=\"$filename\"",
-            'Pragma'              => 'no-cache',
-            'Cache-Control'       => 'must-revalidate, post-check=0, pre-check=0',
-            'Expires'             => '0',
+        // Menyiapkan judul kolom
+        $rows = [
+            [
+                'NIS',
+                'Nama Siswa',
+                'Jenis Kelamin',
+                'Tanggal Lahir',
+                'Alamat',
+                'ID Kelas',
+                'Status Siswa',
+            ]
         ];
 
-        $callback = function () use ($students) {
-            // Semua sel (judul dan isi) rata tengah, horizontal dan vertikal
-            $tengah = 'text-align: center; vertical-align: middle;';
-            $judul  = ['NIS', 'Nama Siswa', 'Jenis Kelamin', 'Tanggal Lahir', 'Alamat', 'Kelas', 'Status Siswa'];
-
-            echo '<html xmlns:x="urn:schemas-microsoft-com:office:excel">';
-            echo '<head><meta http-equiv="Content-Type" content="text/html; charset=utf-8"></head>';
-            echo '<body>';
-            echo '<table border="1" style="border-collapse: collapse; width: 100%;">';
-
-            echo '<thead><tr style="background-color: #1E325C; color: #ffffff; font-weight: bold;">';
-            foreach ($judul as $j) {
-                echo '<th style="padding: 8px; ' . $tengah . '">' . $j . '</th>';
-            }
-            echo '</tr></thead>';
-
-            echo '<tbody>';
-
-            foreach ($students as $student) {
-                $tanggal = $student->birth_date
-                    ? Carbon::parse($student->birth_date)->format('Y-m-d')
-                    : '-';
-
-                echo '<tr>';
-                echo '<td style="padding: 6px; ' . $tengah . ' mso-number-format:\@;">' . e($student->nis) . '</td>';
-                echo '<td style="padding: 6px; ' . $tengah . '">' . e($student->name) . '</td>';
-                echo '<td style="padding: 6px; ' . $tengah . '">' . e($student->gender) . '</td>';
-                echo '<td style="padding: 6px; ' . $tengah . ' mso-number-format:\@;">' . e($tanggal) . '</td>';
-                echo '<td style="padding: 6px; ' . $tengah . '">' . e($student->address ?? '-') . '</td>';
-                echo '<td style="padding: 6px; ' . $tengah . '">' . e($student->schoolClass->class_name ?? '-') . '</td>';
-                echo '<td style="padding: 6px; ' . $tengah . '">' . e(ucfirst((string) $student->status)) . '</td>';
-                echo '</tr>';
-            }
-
-            echo '</tbody></table>';
-            echo '</body></html>';
-        };
-
-        return response()->stream($callback, 200, $headers);
-    }
-
-    // 9. DOWNLOAD TEMPLATE IMPORT
-    public function downloadTemplate()
-    {
-        $excel = self::EXCEL_FACADE;
-        $exportClass = self::TEMPLATE_EXPORT;
-
-        // Pakai template Excel bawaan jika paket Laravel Excel terpasang
-        if (class_exists($excel) && class_exists($exportClass)) {
-            return $excel::download(new $exportClass(), 'template_siswa_SIAKAD.xlsx');
+        // Memasukkan data siswa
+        foreach ($students as $student) {
+            $rows[] = [
+                (string) $student->nis,
+                (string) $student->name,
+                (string) $student->gender,
+                $student->birth_date
+                    ? (string) $student->birth_date
+                    : '-',
+                $student->address
+                    ? (string) $student->address
+                    : '-',
+                (string) $student->class_id,
+                ucfirst((string) $student->status),
+            ];
         }
 
-        // Cadangan: template CSV sederhana
-        $callback = function () {
-            echo "\xEF\xBB\xBF"; // agar Excel membaca UTF-8
-            echo "NIS;Nama Murid;Jenis Kelamin (L/P);Tanggal Lahir (YYYY-MM-DD);Alamat\r\n";
-            echo "12345;Contoh Nama;L;2010-05-17;Jl. Contoh No. 1\r\n";
-        };
+        // Membuat isi worksheet Excel
+        $sheet = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            . '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+            . '<cols>'
+            . '<col min="1" max="1" width="18" customWidth="1"/>'
+            . '<col min="2" max="2" width="30" customWidth="1"/>'
+            . '<col min="3" max="3" width="18" customWidth="1"/>'
+            . '<col min="4" max="4" width="20" customWidth="1"/>'
+            . '<col min="5" max="5" width="40" customWidth="1"/>'
+            . '<col min="6" max="6" width="15" customWidth="1"/>'
+            . '<col min="7" max="7" width="20" customWidth="1"/>'
+            . '</cols><sheetData>';
 
-        return response()->stream($callback, 200, [
-            'Content-Type'        => 'text/csv; charset=utf-8',
-            'Content-Disposition' => 'attachment; filename="template_siswa_SIAKAD.csv"',
-        ]);
-    }
+        foreach ($rows as $i => $row) {
+            $r = $i + 1;
 
-    // 10. IMPORT DATA MURID (XLSX / XLS / CSV)
-    public function import(Request $request)
-    {
-        $validated = $request->validate([
-            'class_id' => 'required|exists:classes,id',
-            'file'     => 'required|file|mimes:xlsx,xls,csv,txt|max:5120',
-        ], [
-            'class_id.required' => 'Silakan pilih kelas tujuan.',
-            'class_id.exists'   => 'Kelas yang dipilih tidak ditemukan.',
-            'file.required'     => 'Silakan pilih file Excel terlebih dahulu.',
-            'file.mimes'        => 'File harus berformat XLSX, XLS, atau CSV.',
-            'file.max'          => 'Ukuran file maksimal 5 MB.',
-        ]);
+            $sheet .= '<row r="' . $r . '">';
 
-        $classId = (int) $validated['class_id'];
-        $excel = self::EXCEL_FACADE;
-        $importClass = self::IMPORT_CLASS;
+            foreach ($row as $c => $value) {
+                $ref = chr(65 + $c) . $r;
 
-        try {
-            // Cara utama: paket Laravel Excel + App\Imports\StudentImport
-            if (class_exists($excel) && class_exists($importClass)) {
-                $excel::import(new $importClass($classId), $request->file('file'));
+                // Style 2 untuk header, style 1 untuk isi
+                $style = ($r === 1) ? 2 : 1;
 
-                return redirect()->route('admin.students.index')
-                    ->with('success', 'Data siswa berhasil diimpor.');
+                $sheet .= '<c r="' . $ref . '" s="' . $style . '" t="inlineStr"><is><t xml:space="preserve">'
+                    . htmlspecialchars((string) $value, ENT_XML1 | ENT_QUOTES, 'UTF-8')
+                    . '</t></is></c>';
             }
 
-            // Cadangan: dibaca manual tanpa paket tambahan
-            $ext  = strtolower($request->file('file')->getClientOriginalExtension());
-            $rows = $this->readRows($request->file('file')->getRealPath(), $ext);
-
-            [$imported, $skipped] = $this->saveRows($rows, $classId);
-
-            return redirect()->route('admin.students.index')
-                ->with('success', "Import selesai! {$imported} data berhasil diproses dan {$skipped} data dilewati.");
-
-        } catch (ValidationException $e) {
-            return back()->withErrors($e->errors())->withInput();
-
-        } catch (\Throwable $e) {
-            // Pesan validasi per baris dari Laravel Excel (jika ada)
-            if (method_exists($e, 'failures')) {
-                $pesan = collect($e->failures())
-                    ->map(fn ($f) => 'Baris ' . $f->row() . ': ' . implode(', ', $f->errors()))
-                    ->take(5)
-                    ->implode(' | ');
-
-                return back()->withErrors(['file' => $pesan])->withInput();
-            }
-
-            report($e);
-
-            return back()->withErrors([
-                'file' => 'Terjadi kesalahan saat membaca file. Periksa kembali format dan isi Excel.',
-            ])->withInput();
-        }
-    }
-
-    /**
-     * Simpan baris data murid. Kolom: NIS, Nama, Jenis Kelamin, Tanggal Lahir, Alamat.
-     * Baris pertama dianggap judul kolom dan dilewati.
-     */
-    private function saveRows(array $rows, int $classId): array
-    {
-        $imported = 0;
-        $skipped  = 0;
-
-        array_shift($rows); // lewati judul kolom
-
-        DB::transaction(function () use ($rows, $classId, &$imported, &$skipped) {
-            foreach ($rows as $row) {
-                $row = array_map(fn ($v) => trim((string) $v), $row);
-
-                if (count(array_filter($row, fn ($v) => $v !== '')) === 0) {
-                    continue; // baris kosong
-                }
-
-                $nis       = preg_replace('/^\xEF\xBB\xBF/', '', $row[0] ?? '');
-                $nama      = $row[1] ?? '';
-                $gender    = strtoupper(substr($row[2] ?? '', 0, 1)); // L / P / Laki-laki / Perempuan
-                $birthDate = $row[3] ?? '';
-                $address   = $row[4] ?? '';
-
-                if ($nis === '' || $nama === '' || ! in_array($gender, ['L', 'P'], true)) {
-                    $skipped++;
-                    continue;
-                }
-
-                if ($birthDate !== '') {
-                    try {
-                        // Tanggal dari Excel bisa berupa angka seri (mis. 40315)
-                        $birthDate = is_numeric($birthDate)
-                            ? Carbon::create(1899, 12, 30)->addDays((int) $birthDate)->format('Y-m-d')
-                            : Carbon::parse($birthDate)->format('Y-m-d');
-                    } catch (\Throwable $e) {
-                        $skipped++;
-                        continue;
-                    }
-                } else {
-                    $birthDate = null;
-                }
-
-                $student = Student::firstOrNew(['nis' => $nis]);
-                $student->fill([
-                    'name'       => $nama,
-                    'gender'     => $gender,
-                    'birth_date' => $birthDate,
-                    'address'    => $address !== '' ? $address : null,
-                    'class_id'   => $classId,
-                ]);
-
-                if (! $student->exists) {
-                    $student->status = 'aktif';
-                }
-
-                $student->save();
-                $imported++;
-            }
-        });
-
-        return [$imported, $skipped];
-    }
-
-    /** Baca isi file CSV atau XLSX menjadi array baris. */
-    private function readRows(string $path, string $ext): array
-    {
-        if (in_array($ext, ['csv', 'txt'], true)) {
-            $handle = fopen($path, 'r');
-
-            if (! $handle) {
-                throw ValidationException::withMessages(['file' => 'File tidak dapat dibaca.']);
-            }
-
-            $first     = (string) fgets($handle);
-            $delimiter = str_contains($first, ';') ? ';' : ',';
-            rewind($handle);
-
-            $rows = [];
-            while (($row = fgetcsv($handle, 0, $delimiter)) !== false) {
-                $rows[] = $row;
-            }
-            fclose($handle);
-
-            return $rows;
+            $sheet .= '</row>';
         }
 
-        if ($ext === 'xlsx' && class_exists(\ZipArchive::class)) {
-            return $this->readXlsx($path);
-        }
+        $sheet .= '</sheetData></worksheet>';
 
-        throw ValidationException::withMessages([
-            'file' => 'Format file ini belum didukung di server. Simpan file sebagai .xlsx atau .csv lalu coba lagi.',
-        ]);
-    }
+        $xmlHead = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
 
-    /** Pembaca XLSX sederhana (lembar pertama) tanpa paket tambahan. */
-    private function readXlsx(string $path): array
-    {
+        $contentTypes = $xmlHead
+            . '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+            . '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+            . '<Default Extension="xml" ContentType="application/xml"/>'
+            . '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
+            . '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'
+            . '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'
+            . '</Types>';
+
+        $rootRels = $xmlHead
+            . '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+            . '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>'
+            . '</Relationships>';
+
+        $workbook = $xmlHead
+            . '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+            . '<sheets><sheet name="Data Siswa" sheetId="1" r:id="rId1"/></sheets>'
+            . '</workbook>';
+
+        $workbookRels = $xmlHead
+            . '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+            . '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>'
+            . '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'
+            . '</Relationships>';
+
+        // Pengaturan tampilan Excel agar sama dengan Export Guru
+        $styles = $xmlHead
+            . '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+            . '<fonts count="3">'
+            . '<font><sz val="11"/><name val="Calibri"/></font>'
+            . '<font><b/><sz val="11"/><name val="Calibri"/></font>'
+            . '<font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>'
+            . '</fonts>'
+            . '<fills count="3">'
+            . '<fill><patternFill patternType="none"/></fill>'
+            . '<fill><patternFill patternType="gray125"/></fill>'
+            . '<fill><patternFill patternType="solid"><fgColor rgb="FF1F3864"/><bgColor indexed="64"/></patternFill></fill>'
+            . '</fills>'
+            . '<borders count="2">'
+            . '<border><left/><right/><top/><bottom/><diagonal/></border>'
+            . '<border><left style="thin"><color auto="1"/></left><right style="thin"><color auto="1"/></right><top style="thin"><color auto="1"/></top><bottom style="thin"><color auto="1"/></bottom><diagonal/></border>'
+            . '</borders>'
+            . '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
+            . '<cellXfs count="3">'
+            . '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
+            . '<xf numFmtId="49" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'
+            . '<xf numFmtId="49" fontId="2" fillId="2" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'
+            . '</cellXfs>'
+            . '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>'
+            . '</styleSheet>';
+
+        // Membuat file Excel
+        $tmp = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'siswa_' . uniqid() . '.xlsx';
+
         $zip = new \ZipArchive();
 
-        if ($zip->open($path) !== true) {
-            throw ValidationException::withMessages(['file' => 'File Excel tidak dapat dibuka.']);
+        if ($zip->open($tmp, \ZipArchive::CREATE | \ZipArchive::OVERWRITE) !== true) {
+            abort(500, 'Gagal membuat file Excel.');
         }
 
-        $shared = [];
-        $sharedXml = $zip->getFromName('xl/sharedStrings.xml');
-        if ($sharedXml !== false) {
-            $sx = simplexml_load_string($sharedXml);
-            foreach ($sx->si as $si) {
-                $text = '';
-                foreach ($si->xpath('.//*[local-name()="t"]') as $t) {
-                    $text .= (string) $t;
-                }
-                $shared[] = $text;
-            }
-        }
+        $zip->addFromString('[Content_Types].xml', $contentTypes);
+        $zip->addFromString('_rels/.rels', $rootRels);
+        $zip->addFromString('xl/workbook.xml', $workbook);
+        $zip->addFromString('xl/_rels/workbook.xml.rels', $workbookRels);
+        $zip->addFromString('xl/worksheets/sheet1.xml', $sheet);
+        $zip->addFromString('xl/styles.xml', $styles);
 
-        $sheetXml = $zip->getFromName('xl/worksheets/sheet1.xml');
         $zip->close();
 
-        if ($sheetXml === false) {
-            throw ValidationException::withMessages(['file' => 'Lembar data di file Excel tidak ditemukan.']);
+        // Membersihkan output sebelum mengirim file
+        while (ob_get_level() > 0) {
+            ob_end_clean();
         }
 
-        $rows  = [];
-        $sheet = simplexml_load_string($sheetXml);
-
-        foreach ($sheet->sheetData->row as $row) {
-            $data = [];
-
-            foreach ($row->c as $cell) {
-                // Ubah huruf kolom (A, B, ..., AA) menjadi indeks angka
-                $letters = preg_replace('/\d+/', '', (string) $cell['r']);
-                $index = 0;
-                foreach (str_split($letters) as $ch) {
-                    $index = $index * 26 + (ord($ch) - 64);
-                }
-                $index--;
-
-                $type = (string) $cell['t'];
-
-                if ($type === 's') {
-                    $value = $shared[(int) $cell->v] ?? '';
-                } elseif ($type === 'inlineStr') {
-                    $value = (string) $cell->is->t;
-                } else {
-                    $value = (string) $cell->v;
-                }
-
-                $data[$index] = $value;
-            }
-
-            if ($data) {
-                $max = max(array_keys($data));
-                $rows[] = array_map(fn ($i) => $data[$i] ?? '', range(0, $max));
-            }
-        }
-
-        return $rows;
+        return response()->download($tmp, 'data-siswa.xlsx', [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ])->deleteFileAfterSend(true);
     }
 }
