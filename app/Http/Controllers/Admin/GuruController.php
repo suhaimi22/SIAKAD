@@ -113,67 +113,44 @@ class GuruController extends Controller
     public function export()
     {
         $gurus = User::with('teacher')->where('role', 'guru')->get();
-        $filename = 'data-guru.csv';
+        $filename = 'Data-Guru-SIAKAD.xls';
 
         $headers = [
-            'Content-Type'        => 'text/csv; charset=UTF-8',
+            'Content-Type'        => 'application/vnd.ms-excel; charset=utf-8',
             'Content-Disposition' => "attachment; filename=\"$filename\"",
+            'Pragma'              => 'no-cache',
+            'Cache-Control'       => 'must-revalidate, post-check=0, pre-check=0',
+            'Expires'             => '0',
         ];
 
         $callback = function () use ($gurus) {
-            $file = fopen('php://output', 'w');
-            fputcsv($file, ['NIP', 'Nama Lengkap', 'Email'], ',');
+            echo '<html xmlns:x="urn:schemas-microsoft-com:office:excel">';
+            echo '<head><meta http-equiv="Content-Type" content="text/html; charset=utf-8"></head>';
+            echo '<body>';
+            echo '<table border="1" style="border-collapse: collapse; width: 100%;">';
+            echo '<thead>
+                    <tr style="background-color: #1E325C; color: #ffffff; font-weight: bold;">
+                        <th style="padding: 8px;">NIP</th>
+                        <th style="padding: 8px;">Nama Lengkap</th>
+                        <th style="padding: 8px;">Email</th>
+                    </tr>
+                </thead>';
+            echo '<tbody>';
 
             foreach ($gurus as $guru) {
-                fputcsv($file, [
-                    $guru->teacher->nip ?? '-',
-                    $guru->name,
-                    $guru->email,
-                ], ',');
+                $nip = $guru->teacher->nip ?? ($guru->nip ?? '-');
+                echo '<tr>';
+                // Tanda petik satu atau mso-number-format:\@ mencegah NIP panjang berubah jadi angka ilmiah (E+17) di Excel
+                echo '<td style="padding: 6px; mso-number-format:\@;">' . e($nip) . '</td>';
+                echo '<td style="padding: 6px;">' . e($guru->name) . '</td>';
+                echo '<td style="padding: 6px;">' . e($guru->email) . '</td>';
+                echo '</tr>';
             }
-            fclose($file);
+
+            echo '</tbody></table>';
+            echo '</body></html>';
         };
 
         return response()->stream($callback, 200, $headers);
-    }
-
-    public function import(Request $request)
-    {
-        $request->validate(['file' => 'required|mimes:csv,txt']);
-
-        $path = $request->file('file')->getRealPath();
-        $lines = file($path, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
-        $delimiter = str_contains($lines[0] ?? '', ';') ? ';' : ',';
-
-        $file = fopen($path, 'r');
-        fgetcsv($file, 1000, $delimiter);
-
-        while (($row = fgetcsv($file, 1000, $delimiter)) !== false) {
-            if (count($row) < 3 || empty(trim($row[2]))) continue;
-
-            $nip   = trim($row[0]);
-            $nama  = trim($row[1]);
-            $email = trim($row[2]);
-
-            $user = User::updateOrCreate(
-                ['email' => $email],
-                [
-                    'name'     => $nama,
-                    'role'     => 'guru',
-                    'password' => bcrypt('password123'),
-                ]
-            );
-
-            Teacher::updateOrCreate(
-                ['user_id' => $user->id],
-                [
-                    'nip'  => ($nip !== '' && $nip !== '-') ? $nip : null,
-                    'name' => $nama,
-                ]
-            );
-        }
-        fclose($file);
-
-        return back()->with('success', 'Data guru berhasil diimport!');
     }
 }
