@@ -66,6 +66,7 @@
                                 <th class="px-5 py-3.5 font-semibold">Nama Murid</th>
                                 <th class="px-5 py-3.5 font-semibold">Jenis Kelamin</th>
                                 <th class="px-5 py-3.5 font-semibold">Kelas</th>
+                                <th class="px-5 py-3.5 font-semibold">Status</th>
                                 <th class="px-5 py-3.5 font-semibold w-64">Aksi</th>
                             </tr>
                         </thead>
@@ -80,7 +81,22 @@
                                     </td>
                                     <td class="px-5 py-4 font-semibold text-[#1E325C]">{{ $student->name }}</td>
                                     <td class="px-5 py-4 text-gray-600">{{ $student->gender }}</td>
-                                    <td class="px-5 py-4 text-gray-600">{{ $student->class ?? '-' }}</td>
+                                    <td class="px-5 py-4 text-gray-600">{{ $student->schoolClass?->class_name ?? '-' }}</td>
+                                    <td class="px-5 py-4">
+                                        @if($student->status === 'aktif')
+                                            <span class="bg-green-100 text-green-800 font-semibold text-xs px-3 py-1.5 rounded-full">
+                                                Aktif
+                                            </span>
+                                        @elseif($student->status === 'berhenti')
+                                            <span class="bg-red-100 text-red-800 font-semibold text-xs px-3 py-1.5 rounded-full">
+                                                Berhenti
+                                            </span>
+                                        @else
+                                            <span class="bg-blue-100 text-blue-800 font-semibold text-xs px-3 py-1.5 rounded-full">
+                                                Alumni
+                                            </span>
+                                        @endif
+                                    </td>
                                     <td class="px-5 py-4">
                                         <div class="flex items-center gap-2">
                                             <a href="{{ route('admin.students.show', $student->id) }}" 

@@ -15,6 +15,7 @@ class Student extends Model
         'birth_date',
         'address',
         'class_id',
+        'status',
     ];
 
     public function schoolClass(): BelongsTo
