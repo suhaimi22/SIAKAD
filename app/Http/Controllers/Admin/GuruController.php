@@ -8,10 +8,11 @@ use App\Models\Teacher;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 class GuruController extends Controller
 {
-    // 1. TAMPILKAN DATA (Menggabungkan tabel users & teachers)
+    // 1. MENAMPILKAN DATA GURU
     public function index(Request $request)
     {
         $search = $request->search;
@@ -19,11 +20,13 @@ class GuruController extends Controller
         $gurus = User::with('teacher')
             ->where('role', 'guru')
             ->when($search, function ($query, $search) {
-                $query->where('name', 'like', "%{$search}%")
-                      ->orWhere('email', 'like', "%{$search}%")
-                      ->orWhereHas('teacher', function ($q) use ($search) {
-                          $q->where('nip', 'like', "%{$search}%");
-                      });
+                $query->where(function ($q) use ($search) {
+                    $q->where('name', 'like', "%{$search}%")
+                        ->orWhere('email', 'like', "%{$search}%")
+                        ->orWhereHas('teacher', function ($teacherQuery) use ($search) {
+                            $teacherQuery->where('nip', 'like', "%{$search}%");
+                        });
+                });
             })
             ->latest()
             ->paginate(10);
@@ -31,20 +34,19 @@ class GuruController extends Controller
         return view('admin.guru.index', compact('gurus'));
     }
 
-    // 1b. FORM TAMBAH GURU (halaman resources/views/admin/guru/create.blade.php)
+    // 2. FORM TAMBAH GURU
     public function create()
     {
         return view('admin.guru.create');
     }
 
-    // 1c. DETAIL GURU (view show lama memakai route teachers yang sudah tidak ada,
-    //     jadi diarahkan ke halaman edit)
+    // 3. DETAIL GURU
     public function show($id)
     {
         return redirect()->route('admin.guru.edit', $id);
     }
 
-    // 1d. FORM EDIT GURU (halaman resources/views/admin/guru/edit.blade.php)
+    // 4. FORM EDIT GURU
     public function edit($id)
     {
         $guru = User::with('teacher')
@@ -54,30 +56,31 @@ class GuruController extends Controller
         return view('admin.guru.edit', compact('guru'));
     }
 
-    // 2. TAMBAH GURU BARU (Simpan ke users + teachers sekaligus)
+    // 5. MENAMBAH GURU BARU
     public function store(Request $request)
     {
         $request->validate([
-            'name'     => 'required|string|max:255',
-            'email'    => 'required|email|unique:users,email',
-            'password' => 'required|min:6',
-            'nip'      => 'nullable|string|max:50',
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|unique:users,email',
+            'password' => 'required|string|min:6',
+            'nip' => 'nullable|string|max:50|unique:teachers,nip',
         ]);
 
         DB::transaction(function () use ($request) {
-            // Simpan akun login di tabel users
+
+            // Membuat akun login
             $user = User::create([
-                'name'     => $request->name,
-                'email'    => $request->email,
+                'name' => $request->name,
+                'email' => $request->email,
                 'password' => Hash::make($request->password),
-                'role'     => 'guru',
+                'role' => 'guru',
             ]);
 
-            // Langsung simpan profil & NIP di tabel teachers
+            // Membuat profil guru
             Teacher::create([
                 'user_id' => $user->id,
-                'nip'     => $request->nip,
-                'name'    => $request->name,
+                'nip' => $request->nip ?: null,
+                'name' => $request->name,
             ]);
         });
 
@@ -85,30 +88,46 @@ class GuruController extends Controller
             ->with('success', 'Data guru dan akun berhasil ditambahkan!');
     }
 
-    // 3. EDIT GURU (Update tabel users + teachers sekaligus)
+    // 6. MENGEDIT DATA GURU
     public function update(Request $request, $id)
     {
-        $user = User::findOrFail($id);
+        $user = User::where('role', 'guru')->findOrFail($id);
+
+        $teacher = Teacher::where('user_id', $user->id)->first();
 
         $request->validate([
-            'name'  => 'required|string|max:255',
-            'email' => 'required|email|unique:users,email,' . $user->id,
-            'nip'   => 'nullable|string|max:50',
+            'name' => 'required|string|max:255',
+            'email' => [
+                'required',
+                'email',
+                Rule::unique('users', 'email')->ignore($user->id),
+            ],
+            'password' => 'nullable|string|min:6',
+            'nip' => [
+                'nullable',
+                'string',
+                'max:50',
+                Rule::unique('teachers', 'nip')->ignore($teacher?->id),
+            ],
         ]);
 
         DB::transaction(function () use ($request, $user) {
-            $user->name  = $request->name;
+
+            // Update akun pengguna
+            $user->name = $request->name;
             $user->email = $request->email;
+
             if ($request->filled('password')) {
                 $user->password = Hash::make($request->password);
             }
+
             $user->save();
 
-            // Update atau buat profil di tabel teachers jika belum ada
+            // Update atau membuat profil guru
             Teacher::updateOrCreate(
                 ['user_id' => $user->id],
                 [
-                    'nip'  => $request->nip,
+                    'nip' => $request->nip ?: null,
                     'name' => $request->name,
                 ]
             );
@@ -118,13 +137,17 @@ class GuruController extends Controller
             ->with('success', 'Data guru berhasil diperbarui!');
     }
 
-    // 4. HAPUS GURU (Hapus dari teachers & users sekaligus)
+    // 7. MENGHAPUS DATA GURU
     public function destroy($id)
     {
-        $user = User::findOrFail($id);
+        $user = User::where('role', 'guru')->findOrFail($id);
 
         DB::transaction(function () use ($user) {
+
+            // Hapus profil guru
             Teacher::where('user_id', $user->id)->delete();
+
+            // Hapus akun pengguna
             $user->delete();
         });
 
@@ -132,13 +155,18 @@ class GuruController extends Controller
             ->with('success', 'Data guru berhasil dihapus!');
     }
 
-    // 5. EXPORT & IMPORT EXCEL (Sudah sinkron ke kedua tabel)
+    // 8. EXPORT DATA GURU KE EXCEL
     public function export()
     {
-        $gurus = User::with('teacher')->where('role', 'guru')->get();
+        $gurus = User::with('teacher')
+            ->where('role', 'guru')
+            ->get();
 
-        // Semua sel ditulis sebagai TEKS agar NIP tidak berubah menjadi 2.21013E+12
-        $rows = [['NIP', 'Nama Lengkap', 'Email']];
+        // Data dibuat sebagai teks agar NIP tidak berubah menjadi notasi ilmiah
+        $rows = [
+            ['NIP', 'Nama Lengkap', 'Email']
+        ];
+
         foreach ($gurus as $guru) {
             $nip = $guru->teacher->nip ?? null;
 
@@ -159,16 +187,22 @@ class GuruController extends Controller
 
         foreach ($rows as $i => $row) {
             $r = $i + 1;
+
             $sheet .= '<row r="' . $r . '">';
+
             foreach ($row as $c => $value) {
-                $ref   = chr(65 + $c) . $r;
-                $style = ($r === 1) ? 2 : 1; // 2 = header (tebal putih + tengah + navy), 1 = isi (tengah)
+                $ref = chr(65 + $c) . $r;
+
+                $style = ($r === 1) ? 2 : 1;
+
                 $sheet .= '<c r="' . $ref . '" s="' . $style . '" t="inlineStr"><is><t xml:space="preserve">'
                     . htmlspecialchars($value, ENT_XML1 | ENT_QUOTES, 'UTF-8')
                     . '</t></is></c>';
             }
+
             $sheet .= '</row>';
         }
+
         $sheet .= '</sheetData></worksheet>';
 
         $xmlHead = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
@@ -198,7 +232,7 @@ class GuruController extends Controller
             . '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'
             . '</Relationships>';
 
-        // Gaya sel: posisi tengah (horizontal & vertikal), header tebal putih + latar navy, garis pemisah, format teks
+        // Pengaturan tampilan Excel
         $styles = $xmlHead
             . '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
             . '<fonts count="3">'
@@ -224,21 +258,25 @@ class GuruController extends Controller
             . '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>'
             . '</styleSheet>';
 
-        // Bungkus menjadi file .xlsx (butuh ekstensi PHP zip, aktif di XAMPP)
+        // Membuat file Excel
         $tmp = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'guru_' . uniqid() . '.xlsx';
 
         $zip = new \ZipArchive();
-        $zip->open($tmp, \ZipArchive::CREATE);
+
+        if ($zip->open($tmp, \ZipArchive::CREATE | \ZipArchive::OVERWRITE) !== true) {
+            abort(500, 'Gagal membuat file Excel.');
+        }
+
         $zip->addFromString('[Content_Types].xml', $contentTypes);
         $zip->addFromString('_rels/.rels', $rootRels);
         $zip->addFromString('xl/workbook.xml', $workbook);
         $zip->addFromString('xl/_rels/workbook.xml.rels', $workbookRels);
         $zip->addFromString('xl/worksheets/sheet1.xml', $sheet);
         $zip->addFromString('xl/styles.xml', $styles);
+
         $zip->close();
 
-        // Bersihkan output yang tidak sengaja keluar sebelum file (spasi, notice, dll)
-        // karena sedikit saja teks tambahan akan merusak file .xlsx
+        // Membersihkan output sebelum mengirim file
         while (ob_get_level() > 0) {
             ob_end_clean();
         }
@@ -248,43 +286,78 @@ class GuruController extends Controller
         ])->deleteFileAfterSend(true);
     }
 
+    // 9. IMPORT DATA GURU DARI CSV
     public function import(Request $request)
     {
-        $request->validate(['file' => 'required|mimes:csv,txt']);
+        $request->validate([
+            'file' => 'required|mimes:csv,txt',
+        ]);
 
         $path = $request->file('file')->getRealPath();
+
         $lines = file($path, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
-        $delimiter = str_contains($lines[0] ?? '', ';') ? ';' : ',';
+
+        if (empty($lines)) {
+            return back()->with('error', 'File CSV kosong!');
+        }
+
+        // Menentukan pemisah kolom
+        $delimiter = str_contains($lines[0], ';') ? ';' : ',';
 
         $file = fopen($path, 'r');
+
+        if (!$file) {
+            return back()->with('error', 'File tidak dapat dibaca!');
+        }
+
+        // Melewati baris header
         fgetcsv($file, 1000, $delimiter);
 
-        while (($row = fgetcsv($file, 1000, $delimiter)) !== false) {
-            if (count($row) < 3 || empty(trim($row[2]))) continue;
+        DB::transaction(function () use ($file, $delimiter) {
 
-            $nip   = trim($row[0]);
-            $nama  = trim($row[1]);
-            $email = trim($row[2]);
+            while (($row = fgetcsv($file, 1000, $delimiter)) !== false) {
 
-            $user = User::updateOrCreate(
-                ['email' => $email],
-                [
-                    'name'     => $nama,
-                    'role'     => 'guru',
-                    'password' => bcrypt('password123'),
-                ]
-            );
+                if (count($row) < 3 || empty(trim($row[2]))) {
+                    continue;
+                }
 
-            Teacher::updateOrCreate(
-                ['user_id' => $user->id],
-                [
-                    'nip'  => ($nip !== '' && $nip !== '-') ? $nip : null,
-                    'name' => $nama,
-                ]
-            );
-        }
+                $nip = trim($row[0]);
+                $nama = trim($row[1]);
+                $email = trim($row[2]);
+
+                // Cari akun berdasarkan email
+                $user = User::firstOrCreate(
+                    ['email' => $email],
+                    [
+                        'name' => $nama,
+                        'password' => Hash::make('password123'),
+                        'role' => 'guru',
+                    ]
+                );
+
+                // Pastikan akun memiliki role guru
+                if ($user->role !== 'guru') {
+                    continue;
+                }
+
+                // Update nama akun jika sudah ada
+                $user->name = $nama;
+                $user->save();
+
+                // Update atau buat profil guru
+                Teacher::updateOrCreate(
+                    ['user_id' => $user->id],
+                    [
+                        'nip' => ($nip !== '' && $nip !== '-') ? $nip : null,
+                        'name' => $nama,
+                    ]
+                );
+            }
+        });
+
         fclose($file);
 
-        return back()->with('success', 'Data guru berhasil diimport!');
+        return redirect()->route('admin.guru.index')
+            ->with('success', 'Data guru berhasil diimport!');
     }
 }
