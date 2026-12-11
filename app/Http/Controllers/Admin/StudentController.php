@@ -86,4 +86,66 @@ class StudentController extends Controller
         return redirect()->route('admin.students.index')
             ->with('success', 'Data murid berhasil dihapus.');
     }
+
+    public function export()
+    {
+        $students = Student::all();
+        $filename = 'data-siswa.csv';
+
+        $headers = [
+            'Content-Type'        => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => "attachment; filename=\"$filename\"",
+        ];
+
+        $callback = function () use ($students) {
+            $file = fopen('php://output', 'w');
+            fprintf($file, chr(0xEF).chr(0xBB).chr(0xBF)); // Agar rapi di Excel
+            fputcsv($file, ['NIS', 'Nama Siswa', 'Jenis Kelamin', 'Tanggal Lahir', 'Alamat', 'ID Kelas'], ';');
+
+            foreach ($students as $student) {
+                fputcsv($file, [
+                    $student->nis,
+                    $student->name,
+                    $student->gender,
+                    $student->birth_date,
+                    $student->address,
+                    $student->class_id,
+                ], ';');
+            }
+            fclose($file);
+        };
+
+        return response()->stream($callback, 200, $headers);
+    }
+
+    public function import(Request $request)
+    {
+        $request->validate(['file' => 'required|mimes:csv,txt']);
+
+        $path = $request->file('file')->getRealPath();
+        $lines = file($path, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+        $delimiter = str_contains($lines[0] ?? '', ';') ? ';' : ',';
+
+        $file = fopen($path, 'r');
+        fgetcsv($file, 1000, $delimiter); // Lewati baris judul
+
+        while (($row = fgetcsv($file, 1000, $delimiter)) !== false) {
+            if (count($row) < 2 || empty(trim($row[0]))) continue;
+
+            Student::updateOrCreate(
+                ['nis' => trim($row[0])],
+                [
+                    'name'       => trim($row[1]),
+                    'gender'     => trim($row[2] ?? 'L') ?: 'L',
+                    'birth_date' => trim($row[3] ?? '') ?: null,
+                    'address'    => trim($row[4] ?? '') ?: null,
+                    'class_id'   => trim($row[5] ?? '') ?: null,
+                ]
+            );
+        }
+        fclose($file);
+
+        return back()->with('success', 'Data siswa berhasil diimport!');
+    }
+
 }
