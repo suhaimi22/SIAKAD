@@ -445,7 +445,7 @@
                             @if (Route::has('password.request'))
                                 <a
                                     class="rounded-md text-sm font-medium text-blue-800 hover:underline focus:outline-none focus:ring-2 focus:ring-blue-800"
-                                    href="{{ route('password.request') }}"
+                                    href="{{ route('password.request') }}" onclick="document.getElementById('modalLupa').classList.add('buka'); return false;"
                                 >
                                     Lupa Password?
                                 </a>
@@ -563,5 +563,6 @@
         </div>
     </div>
 
+    @include('auth.partials.modal-otp', ['langkah' => $langkahOtp ?? (old('lupa') ? 1 : 0)])
 </body>
 </html>
