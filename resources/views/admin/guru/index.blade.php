@@ -1,4 +1,3 @@
-
 <x-app-layout>
     <x-slot name="header">
         <h2 class="font-semibold text-xl text-gray-800 leading-tight">
@@ -6,251 +5,180 @@
         </h2>
     </x-slot>
 
-    <div class="py-8">
+    <div class="py-8" x-data="{ importOpen: false }">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-xl p-8">
+            <div class="bg-white shadow-sm sm:rounded-2xl p-6 sm:p-8">
 
                 {{-- Judul --}}
-                <div class="mb-6">
-                    <h1 class="text-2xl font-bold text-[#1E325C]">
-                        Data Akun Guru
-                    </h1>
-                    <p class="text-sm text-gray-500 mt-1">
-                        Kelola informasi akun dan identitas guru yang terdaftar dalam sistem akademik.
-                    </p>
-                </div>
+                <h1 class="text-2xl font-extrabold text-[#1f3057]">Data Akun Guru</h1>
+                <p class="mt-1 text-sm text-slate-500">
+                    Kelola informasi akun dan identitas guru yang terdaftar dalam sistem akademik.
+                </p>
 
                 {{-- Notifikasi --}}
-                @if(session('success'))
-                    <div class="mb-4 p-4 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-lg text-sm">
+                @if (session('success'))
+                    <div class="mt-4 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">
                         {{ session('success') }}
                     </div>
                 @endif
 
-                @if(session('error'))
-                    <div class="mb-4 p-4 bg-rose-50 border border-rose-200 text-rose-700 rounded-lg text-sm">
-                        {{ session('error') }}
+                @if (session('error') || $errors->any())
+                    <div class="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                        {{ session('error') ?? $errors->first() }}
                     </div>
                 @endif
 
-                {{-- Pencarian dan Tombol Aksi --}}
-                <div class="flex flex-col md:flex-row justify-between items-center gap-4 mb-6">
-
-                    <form action="{{ route('admin.guru.index') }}"
-                          method="GET"
-                          class="flex items-center gap-2 w-full md:w-auto">
-
-                        <input
-                            type="text"
-                            name="search"
-                            value="{{ request('search') }}"
-                            placeholder="Cari NIP, nama guru, atau email..."
-                            class="w-full md:w-80 rounded-lg border-gray-300 shadow-sm focus:border-blue-600 focus:ring-blue-600 text-sm py-2.5 px-4"
-                        >
+                {{-- Pencarian + Tombol Atas --}}
+                <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
+                    <form action="{{ route('admin.guru.index') }}" method="GET" class="flex flex-wrap items-center gap-3">
+                        <input type="text"
+                               name="search"
+                               value="{{ request('search') }}"
+                               placeholder="Cari NIP, nama guru, atau email..."
+                               class="w-72 rounded-lg border-slate-300 text-sm shadow-sm focus:border-[#234a7d] focus:ring-[#234a7d]">
 
                         <button type="submit"
-                                class="bg-[#21467A] hover:bg-[#19355c] text-white font-medium text-sm px-5 py-2.5 rounded-lg transition">
+                                class="rounded-lg bg-[#234a7d] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#1c3c66] transition">
                             Cari
                         </button>
 
-                        @if(request('search'))
+                        @if (request('search'))
                             <a href="{{ route('admin.guru.index') }}"
-                               class="text-sm text-gray-500 hover:text-gray-700 px-2">
+                               class="text-sm text-slate-500 hover:text-slate-700 px-1">
                                 Reset
                             </a>
                         @endif
                     </form>
 
-                    <div class="flex items-center gap-2.5 w-full md:w-auto justify-end">
-                        <a href="{{ route('dashboard') }}"
-                           class="bg-gray-500 hover:bg-gray-600 text-white font-medium text-sm px-4 py-2.5 rounded-lg transition">
-                            Kembali
-                        </a>
-
+                    <div class="flex items-center gap-3">
                         <a href="{{ route('admin.guru.create') }}"
-                           class="bg-green-700 hover:bg-green-800 text-white font-medium text-sm px-4 py-2.5 rounded-lg transition">
+                           class="rounded-lg bg-green-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-green-800 transition">
                             + Tambah Guru
                         </a>
                     </div>
                 </div>
 
                 {{-- Tabel Data Guru --}}
-                <div class="overflow-x-auto border border-gray-200 rounded-lg">
-                    <table class="min-w-full divide-y divide-gray-200 text-sm text-left">
-
-                        <thead class="bg-[#1E325C] text-white">
+                <div class="mt-5 overflow-x-auto rounded-xl border border-slate-200">
+                    <table class="min-w-full text-sm">
+                        <thead class="bg-[#1f3258] text-white">
                             <tr>
-                                <th class="px-5 py-3.5 font-semibold w-16">No</th>
-                                <th class="px-5 py-3.5 font-semibold">NIP</th>
-                                <th class="px-5 py-3.5 font-semibold">Nama Guru</th>
-                                <th class="px-5 py-3.5 font-semibold">Email</th>
-                                <th class="px-5 py-3.5 font-semibold w-64">Aksi</th>
+                                <th class="px-5 py-4 text-left font-semibold w-16">No</th>
+                                <th class="px-5 py-4 text-left font-semibold">NIP</th>
+                                <th class="px-5 py-4 text-left font-semibold">Nama Guru</th>
+                                <th class="px-5 py-4 text-left font-semibold">Email</th>
                             </tr>
                         </thead>
 
-                        <tbody class="divide-y divide-gray-200 bg-white">
-
-                            @forelse($gurus as $guru)
-                                <tr class="hover:bg-gray-50 transition">
-
-                                    <td class="px-5 py-4 text-gray-700">
-                                        {{ $loop->iteration }}
-                                    </td>
-
+                        <tbody class="divide-y divide-slate-200 bg-white">
+                            @forelse ($gurus as $guru)
+                                @php
+                                    $detailUrl = \Illuminate\Support\Facades\Route::has('admin.guru.show')
+                                        ? route('admin.guru.show', $guru->id)
+                                        : '#';
+                                @endphp
+                                <tr class="hover:bg-slate-50">
+                                    <td class="px-5 py-4 text-slate-600">{{ $loop->iteration }}</td>
                                     <td class="px-5 py-4">
-                                        <span class="bg-blue-50 text-[#1E325C] font-semibold px-2.5 py-1 rounded text-xs">
+                                        <span class="rounded bg-blue-50 px-2 py-1 text-[13px] font-medium text-slate-700">
                                             {{ $guru->teacher->nip ?? ($guru->nip ?? '-') }}
                                         </span>
                                     </td>
-
-                                    <td class="px-5 py-4 font-semibold text-[#1E325C]">
-                                        {{ $guru->name }}
+                                    <td class="px-5 py-4 font-semibold">
+                                        <a href="{{ $detailUrl }}" class="text-[#1f3057] hover:text-[#234a7d] hover:underline transition">
+                                            {{ $guru->name }}
+                                        </a>
                                     </td>
-
-                                    <td class="px-5 py-4 text-gray-600">
-                                        {{ $guru->email }}
-                                    </td>
-
-                                    <td class="px-5 py-4">
-                                        <div class="flex items-center gap-2">
-
-                                            <a href="{{ route('admin.guru.show', $guru->id) }}"
-                                               class="bg-blue-100 text-blue-700 hover:bg-blue-200 font-semibold text-xs px-3.5 py-2 rounded-md transition">
-                                                Detail
-                                            </a>
-
-                                            <a href="{{ route('admin.guru.edit', $guru->id) }}"
-                                               class="bg-amber-100 text-amber-800 hover:bg-amber-200 font-semibold text-xs px-3.5 py-2 rounded-md transition">
-                                                Edit
-                                            </a>
-
-                                            <form action="{{ route('admin.guru.destroy', $guru->id) }}"
-                                                  method="POST"
-                                                  onsubmit="return confirm('Yakin ingin menghapus data guru ini?');">
-
-                                                @csrf
-                                                @method('DELETE')
-
-                                                <button type="submit"
-                                                        class="bg-rose-100 text-rose-700 hover:bg-rose-200 font-semibold text-xs px-3.5 py-2 rounded-md transition">
-                                                    Hapus
-                                                </button>
-                                            </form>
-
-                                        </div>
-                                    </td>
+                                    <td class="px-5 py-4 text-slate-600">{{ $guru->email }}</td>
                                 </tr>
-
                             @empty
                                 <tr>
-                                    <td colspan="5" class="px-5 py-8 text-center text-gray-500">
+                                    <td colspan="4" class="px-5 py-10 text-center text-slate-500">
                                         Belum ada data guru.
                                     </td>
                                 </tr>
                             @endforelse
-
                         </tbody>
                     </table>
                 </div>
 
-                {{-- Pagination --}}
-                @if(method_exists($gurus, 'links'))
-                    <div class="mt-5">
-                        {{ $gurus->links() }}
-                    </div>
+                @if (method_exists($gurus, 'links'))
+                    <div class="mt-4">{{ $gurus->links() }}</div>
                 @endif
 
-                {{-- Export dan Import --}}
-                <div class="mt-6 flex flex-wrap items-center justify-end gap-3">
-
+                {{-- Export / Import di bawah tabel, kanan (seragam dengan Data Murid) --}}
+                <div class="mt-6 flex flex-wrap justify-end gap-4">
                     <a href="{{ route('admin.guru.export') }}"
-                       class="bg-green-600 hover:bg-green-700 text-black px-4 py-2.5 rounded-lg text-sm font-semibold shadow-sm transition">
-                        📥 Export Excel
+                       class="inline-flex items-center gap-2 rounded-lg bg-white px-5 py-3 text-sm font-semibold text-slate-900 shadow-md ring-1 ring-slate-100 hover:bg-slate-50">
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none">
+                            <path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4" stroke="#3b6fd8" stroke-width="2" stroke-linecap="round"/>
+                            <path d="M12 4v10m0 0-3.5-3.5M12 14l3.5-3.5" stroke="#e11d48" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        Export Excel
                     </a>
-
                     <button type="button"
-                            onclick="document.getElementById('modalImportGuru').classList.remove('hidden')"
-                            class="bg-yellow-400 hover:bg-yellow-500 text-blue-950 px-4 py-2.5 rounded-lg text-sm font-bold shadow-sm transition">
-                        📤 Import Excel
+                            @click="importOpen = true"
+                            class="inline-flex items-center gap-2 rounded-lg bg-white px-5 py-3 text-sm font-semibold text-slate-900 shadow-md ring-1 ring-slate-100 hover:bg-slate-50">
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none">
+                            <path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4" stroke="#3b6fd8" stroke-width="2" stroke-linecap="round"/>
+                            <path d="M12 14V4m0 0-3.5 3.5M12 4l3.5 3.5" stroke="#e11d48" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        Import Excel
                     </button>
+                </div>
+            </div>
+        </div>
 
+        {{-- ===== Modal Import Data Guru (seragam dengan Data Murid) ===== --}}
+        <div x-show="importOpen" x-cloak x-transition.opacity
+             class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+             @keydown.escape.window="importOpen = false">
+            <div @click.outside="importOpen = false" class="w-full max-w-2xl overflow-hidden rounded-2xl bg-white shadow-xl">
+                <div class="bg-[#1f3258] px-6 py-4 text-white">
+                    <h3 class="font-semibold">Import Data Guru</h3>
+                    <p class="mt-0.5 text-xs text-slate-200">Tambahkan banyak akun dan data guru sekaligus menggunakan file Excel/CSV.</p>
                 </div>
 
+                <form method="POST" action="{{ route('admin.guru.import') }}" enctype="multipart/form-data" class="space-y-5 p-6">
+                    @csrf
+
+                    <div class="flex items-start justify-between gap-4">
+                        <div>
+                            <p class="text-sm font-semibold text-slate-800">Gunakan format file yang sesuai dengan template sistem.</p>
+                            <p class="mt-1 text-xs text-slate-500">Format file: CSV (.csv) atau Excel (.xlsx, .xls).</p>
+                        </div>
+                        <a href="{{ route('admin.guru.export') }}"
+                           class="shrink-0 rounded-lg border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-semibold text-[#1f3057] hover:bg-blue-100">
+                            Download Template / Export
+                        </a>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-800">File Data Guru</label>
+                        <input type="file" name="file" accept=".csv,.xlsx,.xls" required
+                               class="mt-1.5 block w-full rounded-lg border border-slate-300 text-sm">
+                    </div>
+
+                    <div class="rounded-lg border border-blue-100 bg-blue-50/70 p-4 text-xs text-slate-700">
+                        <p class="font-semibold text-[#1f3057]">Petunjuk pengisian file:</p>
+                        <ul class="mt-2 list-disc space-y-1 pl-5">
+                            <li>Klik tombol <strong>Download Template / Export</strong> di atas untuk melihat susunan kolom yang benar.</li>
+                            <li>Pastikan email guru unik dan belum terdaftar sebelumnya.</li>
+                        </ul>
+                    </div>
+
+                    <div class="flex justify-end gap-3">
+                        <button type="button" @click="importOpen = false"
+                                class="rounded-lg bg-slate-100 px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-200">
+                            Batal
+                        </button>
+                        <button type="submit"
+                                class="rounded-lg bg-[#234a7d] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#1c3c66]">
+                            Import Data Guru
+                        </button>
+                    </div>
+                </form>
             </div>
         </div>
     </div>
-
-    {{-- Modal Import Guru --}}
-    <div id="modalImportGuru"
-         class="hidden fixed inset-0 z-50 flex items-center justify-center px-4"
-         style="background-color: rgba(15, 23, 42, 0.65); backdrop-filter: blur(4px);">
-
-        <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden text-left border border-slate-200">
-
-            {{-- Header Modal --}}
-            <div class="bg-blue-900 px-6 py-4 flex items-center justify-between">
-
-                <div>
-                    <h3 class="text-lg font-bold text-white">
-                        Import Data Guru
-                    </h3>
-                    <p class="text-xs text-blue-200">
-                        Unggah file Excel format CSV (.csv)
-                    </p>
-                </div>
-
-                <button type="button"
-                        onclick="document.getElementById('modalImportGuru').classList.add('hidden')"
-                        class="text-white hover:opacity-75 text-xl font-bold leading-none">
-                    &times;
-                </button>
-
-            </div>
-
-            {{-- Form Upload --}}
-            <form action="{{ route('admin.guru.import') }}"
-                  method="POST"
-                  enctype="multipart/form-data"
-                  class="p-6 space-y-4">
-
-                @csrf
-
-                <div class="p-3.5 rounded-xl bg-blue-50 border border-blue-100 text-xs text-slate-700 leading-relaxed">
-                    <strong>Tips:</strong>
-                    Klik tombol Export Excel terlebih dahulu jika belum memiliki template file yang sesuai.
-                </div>
-
-                <div>
-                    <label class="block text-sm font-semibold text-slate-700 mb-1.5">
-                        Pilih File (.csv)
-                    </label>
-
-                    <input type="file"
-                           name="file"
-                           accept=".csv"
-                           required
-                           class="w-full text-sm text-slate-700 border border-slate-300 rounded-lg p-2 bg-slate-50">
-                </div>
-
-                {{-- Tombol Modal --}}
-                <div class="pt-3 flex items-center justify-end gap-3 border-t border-slate-100">
-
-                    <button type="button"
-                            onclick="document.getElementById('modalImportGuru').classList.add('hidden')"
-                            class="bg-slate-100 text-slate-700 px-4 py-2.5 rounded-lg text-sm font-semibold hover:bg-slate-200 transition">
-                        Batal
-                    </button>
-
-                    <button type="submit"
-                            class="bg-blue-800 hover:bg-blue-900 text-white px-4 py-2.5 rounded-lg text-sm font-semibold transition">
-                        Import Sekarang
-                    </button>
-
-                </div>
-
-            </form>
-
-        </div>
-    </div>
-
 </x-app-layout>

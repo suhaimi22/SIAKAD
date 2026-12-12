@@ -37,8 +37,9 @@
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l9 5-9 5-9-5 9-5zm0 10v8m-9-13v8l9 5m9-13v8l-9 5"/>
             </svg>
             <div class="leading-tight">
-                <p class="text-sm font-bold uppercase">Sistem Informasi Akademik</p>
-                <p class="text-xs text-white/80">SIAKAD - SEKOLAH MENENGAH</p>
+                <p class="text-sm font-bold uppercase">SIAKAD</p>
+                <p class="text-xs text-white/80">SMA NEGERI 1 SUKAMARA</p>
+                 <p class="text-xs text-white/80">NPSN: 30202575</p>
             </div>
         </div>
 
