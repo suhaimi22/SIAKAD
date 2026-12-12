@@ -34,4 +34,9 @@ class SchoolClass extends Model
     {
         return $this->hasMany(GradeFinalization::class, 'class_id');
     }
+
+    public function studentHistories(): HasMany
+    {
+        return $this->hasMany(StudentClassHistory::class, 'class_id');
+    }
 }
