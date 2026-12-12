@@ -153,6 +153,22 @@
                 animation: none !important;
             }
         }
+    
+        /* Panel kiri responsif */
+        .brand-logo { width: 56px; height: 56px; }
+        .brand-name { font-size: clamp(1rem, 4.5vw, 1.5rem); }
+        .brand-title { font-size: clamp(1.875rem, 7vw, 3rem); line-height: 1.15; }
+
+        @media (min-width: 1024px) {
+            section.brand-panel {
+                width: 33%;
+                padding: clamp(1.25rem, 5vh, 3.5rem) 0 clamp(1.25rem, 5vh, 3.5rem) 3vw;
+            }
+            .brand-logo { width: clamp(44px, 4.2vw, 78px); height: clamp(44px, 4.2vw, 78px); }
+            .brand-name { font-size: clamp(0.9rem, 1.5vw, 1.5rem); }
+            .brand-title { font-size: clamp(1.75rem, min(2.8vw, 7vh), 3rem); }
+            .brand-desc { max-width: 27vw; font-size: clamp(0.875rem, 1.2vw, 1.125rem); }
+        }
     </style>
 </head>
 
@@ -214,14 +230,14 @@
         <div class="relative z-10 flex min-h-screen flex-col lg:flex-row">
 
             {{-- ============ KIRI: BRANDING ============ --}}
-            <section class="flex flex-col justify-between gap-10 bg-white/80 p-6 backdrop-blur-md sm:p-10 lg:w-[42%] lg:bg-transparent lg:p-14 lg:backdrop-blur-none">
+            <section class="brand-panel flex flex-col justify-between gap-10 bg-white/80 p-6 backdrop-blur-md sm:p-10 lg:bg-transparent lg:backdrop-blur-none">
 
                 {{-- Logo dan nama sekolah --}}
-                <div class="anim-left flex items-center gap-4" style="--d:.4s">
+                <div class="anim-left flex items-center gap-3" style="--d:.4s">
 
                     {{-- Logo sekolah --}}
                     <svg
-                        class="h-[78px] w-[78px] shrink-0"
+                        class="brand-logo shrink-0"
                         viewBox="0 0 80 80"
                         fill="none"
                     >
@@ -255,7 +271,7 @@
                     </svg>
 
                     <div class="leading-tight">
-                        <div class="text-xl font-extrabold text-slate-900 sm:text-2xl">
+                        <div class="brand-name font-extrabold text-slate-900">
                             SMA NEGERI 1 SUKAMARA
                         </div>
 
@@ -272,12 +288,12 @@
                         Selamat Datang
                     </p>
 
-                    <h1 class="mt-1 text-4xl font-extrabold leading-tight text-[#0f1f3d] sm:text-5xl">
+                    <h1 class="brand-title mt-1 font-extrabold text-[#0f1f3d]">
                         Portal Akademik<br>
                         Terpadu (SIAKAD)
                     </h1>
 
-                    <p class="mt-4 max-w-md text-lg leading-snug text-slate-700">
+                    <p class="brand-desc mt-4 max-w-md text-lg leading-snug text-slate-700">
                         Akses informasi akademik, nilai, presensi, dan administrasi sekolah dalam satu platform.
                     </p>
                 </div>
@@ -492,8 +508,6 @@
                                 />
                             </svg>
                         </button>
-
-                    </form>
 
                     </form>
 
