@@ -239,3 +239,19 @@ Route::middleware('auth')->group(function () {
 });
 
 require __DIR__.'/auth.php';
+
+// ---- Lupa password dengan kode OTP 6 angka ----
+Route::middleware('guest')->group(function () {
+    Route::post('/lupa-password/kirim-kode', [\App\Http\Controllers\Auth\OtpPasswordController::class, 'kirim'])
+        ->middleware('throttle:5,1')->name('password.otp.kirim');
+    Route::get('/lupa-password/verifikasi', [\App\Http\Controllers\Auth\OtpPasswordController::class, 'formKode'])
+        ->name('password.otp.form');
+    Route::post('/lupa-password/verifikasi', [\App\Http\Controllers\Auth\OtpPasswordController::class, 'verifikasi'])
+        ->middleware('throttle:10,1')->name('password.otp.verifikasi');
+    Route::post('/lupa-password/kirim-ulang', [\App\Http\Controllers\Auth\OtpPasswordController::class, 'kirimUlang'])
+        ->middleware('throttle:3,1')->name('password.otp.ulang');
+    Route::get('/lupa-password/baru', [\App\Http\Controllers\Auth\OtpPasswordController::class, 'formBaru'])
+        ->name('password.otp.baru');
+    Route::post('/lupa-password/baru', [\App\Http\Controllers\Auth\OtpPasswordController::class, 'simpan'])
+        ->name('password.otp.simpan');
+});
