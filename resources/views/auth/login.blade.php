@@ -235,40 +235,7 @@
                 {{-- Logo dan nama sekolah --}}
                 <div class="anim-left flex items-center gap-3" style="--d:.4s">
 
-                    {{-- Logo sekolah --}}
-                    <svg
-                        class="brand-logo shrink-0"
-                        viewBox="0 0 80 80"
-                        fill="none"
-                    >
-                        <circle
-                            cx="40"
-                            cy="40"
-                            r="38"
-                            fill="#1e3a8a"
-                            stroke="#c9a24b"
-                            stroke-width="3"
-                        />
-
-                        <circle cx="40" cy="40" r="28" fill="#fff"/>
-
-                        <path
-                            d="M40 17 24 24.5l16 7.5 16-7.5L40 17Z"
-                            fill="#1e3a8a"
-                        />
-
-                        <path
-                            d="M31 28.5v5c0 2 4 4 9 4s9-2 9-4v-5l-9 4-9-4Z"
-                            fill="#12306e"
-                        />
-
-                        <path
-                            d="M28 41c4-2 8-2 12 0 4-2 8-2 12 0v12c-4-2-8-2-12 0-4-2-8-2-12 0V41Z"
-                            fill="#dbe6ff"
-                            stroke="#1e3a8a"
-                            stroke-width="1.6"
-                        />
-                    </svg>
+                    <img src="{{ asset('images/logo_sekolah.png') }}" alt="Logo SMA Negeri 1 Sukamara" class="brand-logo">
 
                     <div class="leading-tight">
                         <div class="brand-name font-extrabold text-slate-900">
@@ -535,7 +502,7 @@
                             href="{{ route('panduan') }}"
                             class="font-medium text-blue-800 hover:underline"
                         >
-                            Bantuan &amp; Panduan
+                            Panduan
                         </a>
                     </p>
 

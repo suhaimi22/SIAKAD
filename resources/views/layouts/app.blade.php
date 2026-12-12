@@ -10,7 +10,6 @@
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700&display=swap" rel="stylesheet">
 
-    {{-- Terapkan status sidebar desktop SEBELUM render agar tidak berkedip saat pindah halaman --}}
     <script>
         try {
             if (localStorage.getItem('siakad.sidebarOpen') === 'false') {
@@ -144,7 +143,7 @@
         @if ($role === 'admin')
             @include('layouts.admin-sidebar')
         @elseif ($role === 'guru')
-            @include('layouts.guru-navigation')
+            @include('layouts.guru-sidebar')
         @else
             @include('layouts.sidebar', [
                 'roleLabel' => $roleLabel,
@@ -154,7 +153,6 @@
             ])
         @endif
 
-        {{-- Latar belakang gelap saat sidebar dibuka di layar < 1024px; klik di luar sidebar akan menutupnya --}}
         <div x-show="mobileOpen"
              x-cloak
              x-transition.opacity.duration.200ms

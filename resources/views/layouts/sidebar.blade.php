@@ -175,18 +175,16 @@
 
 <aside id="appSidebar" class="app-sidebar select-none" aria-label="Navigasi utama">
     <div class="app-sidebar__brand">
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 shrink-0" fill="none"
-             viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round"
-                  d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
-            <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
-            <line x1="12" y1="22.08" x2="12" y2="12"/>
-        </svg>
+        <img src="{{ asset('images/logo_sekolah.png') }}"
+            alt="Logo SMA Negeri 1 Sukamara"
+            class="w-9 h-9 shrink-0 rounded-lg object-contain bg-white/10 p-1">
         <div class="min-w-0">
-            <div class="text-[12px] font-bold leading-snug tracking-wide uppercase">Sistem Informasi Akademik</div>
-            <div class="text-[10px] mt-0.5 tracking-wide" style="color: var(--sidebar-muted, #94a3b8);">SIAKAD - Sekolah Menengah</div>
+            <div class="text-[12px] font-bold leading-snug tracking-wide uppercase">SIAKAD</div>
+            <div class="text-[10px] mt-0.5 tracking-wide" style="color: var(--sidebar-muted, #94a3b8);">SMA NEGRI 1 SUKAMARA</div>
+            <div class="text-[10px] mt-0.5 tracking-wide" style="color: var(--sidebar-muted, #94a3b8);">NPSN: 30202575</div>
         </div>
     </div>
+
 
     <nav class="app-sidebar__nav">
         @if (!empty($roleLabel))

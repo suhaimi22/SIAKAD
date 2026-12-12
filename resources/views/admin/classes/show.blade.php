@@ -152,6 +152,8 @@
         .detail-actions {
             display: flex;
             justify-content: flex-end;
+            align-items: center;
+            gap: 12px;
             margin-top: 30px;
             padding-top: 20px;
             border-top: 1px solid #e5e7eb;
@@ -165,12 +167,25 @@
             color: white;
             font-size: 14px;
             font-weight: bold;
-            background: #64748b;
+            border: none;
+            cursor: pointer;
             transition: 0.2s;
         }
 
-        .detail-btn:hover {
+        .btn-back {
+            background: #64748b;
+        }
+
+        .btn-back:hover {
             background: #475569;
+        }
+
+        .btn-delete {
+            background: #dc2626;
+        }
+
+        .btn-delete:hover {
+            background: #b91c1c;
         }
 
         @media (max-width: 650px) {
@@ -195,6 +210,23 @@
 
             .schedule-summary {
                 gap: 15px;
+            }
+
+            .detail-actions {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .detail-actions form {
+                width: 100%;
+            }
+
+            .detail-actions form .detail-btn {
+                width: 100%;
+            }
+
+            .detail-btn {
+                text-align: center;
             }
         }
     </style>
@@ -285,9 +317,21 @@
 
             <div class="detail-actions">
                 <a href="{{ route('admin.classes.index') }}"
-                   class="detail-btn">
+                   class="detail-btn btn-back">
                     Kembali ke Data Kelas
                 </a>
+
+                @if (\Illuminate\Support\Facades\Route::has('admin.classes.destroy'))
+                    <form method="POST"
+                          action="{{ route('admin.classes.destroy', $schoolClass->id) }}"
+                          onsubmit="return confirm('Yakin ingin menghapus data kelas ini? Tindakan ini tidak bisa dibatalkan.');">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="detail-btn btn-delete">
+                            Hapus
+                        </button>
+                    </form>
+                @endif
             </div>
 
         </div>

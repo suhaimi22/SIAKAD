@@ -1,4 +1,3 @@
-
 <x-app-layout>
     <x-slot name="header">
         <h2 class="font-semibold text-xl text-gray-800 leading-tight">
@@ -92,6 +91,7 @@
         .detail-actions {
             display: flex;
             justify-content: flex-end;
+            align-items: center;
             gap: 12px;
         }
 
@@ -102,6 +102,8 @@
             text-decoration: none;
             font-size: 14px;
             font-weight: 600;
+            border: none;
+            cursor: pointer;
             transition: 0.2s;
         }
 
@@ -122,7 +124,15 @@
         .btn-edit:hover {
             background: #c69500;
         }
-        
+
+        .btn-delete {
+            background: #dc2626;
+            color: white;
+        }
+
+        .btn-delete:hover {
+            background: #b91c1c;
+        }
 
         @media (max-width: 600px) {
             .detail-container {
@@ -140,6 +150,15 @@
 
             .detail-actions {
                 flex-direction: column;
+                align-items: stretch;
+            }
+
+            .detail-actions form {
+                width: 100%;
+            }
+
+            .detail-actions form .detail-btn {
+                width: 100%;
             }
 
             .detail-btn {
@@ -224,6 +243,18 @@
                    class="detail-btn btn-edit">
                     Edit Data
                 </a>
+
+                @if (\Illuminate\Support\Facades\Route::has('admin.students.destroy'))
+                    <form method="POST"
+                          action="{{ route('admin.students.destroy', $student->id) }}"
+                          onsubmit="return confirm('Yakin ingin menghapus data murid ini? Tindakan ini tidak bisa dibatalkan.');">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="detail-btn btn-delete">
+                            Hapus
+                        </button>
+                    </form>
+                @endif
             </div>
 
         </div>

@@ -24,6 +24,17 @@
                         <a href="{{ route('admin.guru.edit', $teacher->id) }}" class="bg-[#EAB308] hover:bg-[#CA8A04] text-white font-medium text-sm px-4 py-2.5 rounded-lg transition">
                             Edit Data
                         </a>
+                        @if (\Illuminate\Support\Facades\Route::has('admin.guru.destroy'))
+                            <form method="POST"
+                                  action="{{ route('admin.guru.destroy', $teacher->id) }}"
+                                  onsubmit="return confirm('Yakin ingin menghapus data guru ini? Tindakan ini tidak bisa dibatalkan.');">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="bg-red-600 hover:bg-red-700 text-white font-medium text-sm px-4 py-2.5 rounded-lg transition cursor-pointer">
+                                    Hapus
+                                </button>
+                            </form>
+                        @endif
                     </div>
                 </div>
 
