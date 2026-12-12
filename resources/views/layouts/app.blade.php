@@ -144,7 +144,7 @@
         @if ($role === 'admin')
             @include('layouts.admin-sidebar')
         @elseif ($role === 'guru')
-            @include('layouts.guru-sidebar')
+            @include('layouts.guru-navigation')
         @else
             @include('layouts.sidebar', [
                 'roleLabel' => $roleLabel,
